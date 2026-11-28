@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "cloud",
-    "version": "6.4.0",
+    "version": "7.0.0",
     "titleLang": {
       "en": "Cloud connection",
       "de": "Cloud-Verbindung",
@@ -29,6 +29,19 @@
       "zh-cn": "连接你的ioBroker服务器的ioBroker云"
     },
     "news": {
+      "7.0.0": {
+        "en": "(breaking) The adapter speaks only socket.io 4, with every address: `https://` and `wss://` name the same now. The clouds iobroker.net and iobroker.pro and their first address (port 10555) speak socket.io 4 and 1.7. socket.io-client 1.7 with its old dependencies is gone, and with it the way back to socket.io 1.7 when socket.io 4 could not be reached. An own cloud has to speak socket.io 4\nAn address with the scheme in upper case (e.g. `HTTPS://iobroker.pro:10555`) is connected with TLS. Before, socket.io-client 4 took it for no TLS on port 80",
+        "de": "(kaputt) Der Adapter spricht nur socket.io 4, alle Adressen: `https://` und `wss: //` sind jetzt gleich. Die Clouds iobroker.net und iobroker.pro und ihre erste Adresse (Port 10555) sprechen socket.io 4 und 1.7. socket.io-client 1.7 mit seinen alten Abhängigkeiten ist weg und damit der Weg zurück zu socket.io 1.7, als socket.io 4 nicht erreichbar war. Eine eigene Cloud spricht socket.io 4\nEine Adresse mit Großbuchstaben (z. B. `https://iobroker.pro:10555`) ist mit TLS verbunden. Vorher sah socket.io-client 4 kein TLS auf Port 80",
+        "ru": "(не работает) Адаптер говорит только на socket.io 4, а все адреса: `https://` и `wss: //` теперь одинаковы. Облака iobroker.net и iobroker.pro и их первый адрес (порт 10555) говорят на socket.io 4 и 1.7. socket.io-client 1.7 со старыми зависимостями исчез, а вместе с ним и путь к socket.io 1.7, когда доступ к socket.io 4 был невозможен. Собственное облако должно говорить на socket.io 4\nАдрес со схемой в верхнем регистре (например, https://iobroker.pro:10555`) связан с TLS. Ранее socket.io-client 4 считала, что на порту 80 протокол TLS отсутствует",
+        "pt": "(quebrando) O adaptador só fala socket.io 4, com todos os endereços: `https://` e `wss: //` iguais agora. As nuvens iobroker.net e iobroker.pro e seu primeiro endereço (porta 10555) falam socket.io 4 e 1.7. O socket.io-client 1.7 com suas dependências antigas sumiu e volta para o socket.io 1.7 quando o socket.io 4 não pôde ser acessado. Uma nuvem fala socket.io 4\nUm endereço com o esquema em maiúsculas (e.g. `https://iobroker.pro:10555`) é conectado ao TLS. Antes, socket.io-client 4 não via TLS na porta 80",
+        "nl": "(kapot) De adapter spreekt alleen socket.io 4, waarbij elk adres: `https://` en `wss: //` nu hetzelfde is. De clouds iobroker.net en iobroker.pro en hun eerste adres (poort 10555) spreken socket.io 4 en 1.7. socket.io-client 1.7 met zijn oude afhankelijkheden is verdwenen, en daarmee de weg terug naar socket.io 1.7 toen socket.io 4 niet kon worden bereikt. Een eigen cloud moet spreken, socket.io 4\nEen adres met het schema in hoofdletters (bijvoorbeeld `https://iobroker.pro:10555`) is gekoppeld aan TLS. Vroeger vond socket.io-client 4 dat geen TLS op poort 80",
+        "fr": "(break) L'adaptateur ne parle que socket.io 4, les adresses « https ://» et « wss ://» étant les mêmes maintenant. Les clouds iobroker.net et iobroker.pro et leur première adresse (port 10555) parlent socket.io 4 et 1.7. socket.io-client 1.7 avec ses anciennes dépendances a disparu, et avec lui le retour à socket.io 1.7 quand socket.io 4 n'était pas accessible. Un cloud doit parler socket.io 4\nUne adresse dont le schéma est en majuscules (par exemple « HTTPS : //iobroker.pro:10555 ») est connectée au TLS. Avant, socket.io-client 4 le prenait sans TLS sur le port 80",
+        "it": "(rottura) L'adattatore parla solo socket.io 4, con ogni indirizzo: `https://` e `wss: //` lo stesso ora. I cloud iobroker.net e iobroker.pro e il loro primo indirizzo (porta 10555) parlano socket.io 4 e 1.7. Socket.io-client 1.7 con le sue vecchie dipendenze è sparito, e con esso la via del ritorno a Socket.io 1.7. Un cloud personale parla socket.io 4\nUn indirizzo in maiuscolo (ad es. `https://iobroker.pro:10555`) è connesso a TLS. Prima, socket.io-client 4 non aveva TLS sulla porta 80",
+        "es": "(rompiendo) El adaptador solo habla socket.io 4, y todas las direcciones: `https://` y `wss: //` tienen el mismo nombre. Las nubes iobroker.net e iobroker.pro y su primera dirección (puerto 10555) hablan socket.io 4 y 1.7. socket.io-client 1.7 con sus antiguas dependencias ya no existe y con él el camino de vuelta a socket.io 1.7 cuando no se puede acceder a socket.io 4. Una nube propia habla socket.io 4\nUna dirección con el esquema en mayúsculas (p. ej., https://iobroker.pro:10555) está conectada a TLS. Antes, socket.io-client 4 no tenía TLS en el puerto 80",
+        "pl": "(łamanie) Adapter mówi tylko socket.io 4, z każdym adresem: `https://` i `wss: //` nazywa się teraz tak samo. Chmury iobroker.net i iobroker.pro oraz ich pierwszy adres (port 10555) mówią socket.io 4 i 1.7. socket.io-client 1.7 ze starymi zależnościami zniknął, a wraz z nim droga powrotna do socket.io 1.7, gdy nie można było osiągnąć socket.io 4. Własna chmura musi mówić socket.io 4\nAdres ze schematem wielkimi literami (np. `https://iobroker.pro:10555`) jest połączony z TLS. Wcześniej socket.io-client 4 brał go bez TLS na porcie 80",
+        "uk": "(зламається) Адаптер говорить тільки socket.io 4, при цьому кожна адреса: `https://` і `wss: //` назва однакова зараз. Хмари iobroker.net і iobroker.pro і їх перша адреса (порт 10555) говорять socket.io 4 і 1.7. socket.io-client 1.7 зі своїми старими залежностями пішов, а разом з ним і шлях назад до socket.io 1.7, коли socket.io 4 не вдалося дістатися. Власна хмара повинна говорити socket.io 4\nАдреса зі схемою у верхньому регістрі (наприклад, `https://iobroker.pro:10555`) пов'язана з TLS. Раніше socket.io-client 4 приймав його без TLS на порту 80",
+        "zh-cn": "（中断）适配器只能说 socket.io 4，现在每个地址：`https://` 和 `wss: //` 的名字都一样。云端 iobroker.net 和 iobroker.pro 及其第一个地址（端口 10555）会说 socket.io 4 和 1.7。带有旧依赖关系的 socket.io-client 1.7 已经不复存在，随之而来的是无法访问 socket.io 4 时回到 socket.io 1.7。自己的云必须说话 socket.io 4\n架构为大写的地址（例如 `https://iobroker.pro:10555`）与 TLS 连接。以前，socket.io-client 4 在端口 80 上将其视为没有 TLS"
+      },
       "6.4.0": {
         "en": "Prepared the switch to socket.io 4: a cloud address with `wss://` is connected with socket.io 4. If it cannot be reached, the adapter goes back to the current cloud\nA cloud address counts as one of ioBroker.pro if it contains \"iobroker.pro\", whatever protocol and port it names. Before, only `https://iobroker.pro:<port>` did, so a pro key with `wss://iobroker.pro:<port>` was sent to `https://iobroker.pro:10555`\nAfter a big answer (e.g. all objects for the editor of vis-2 via the cloud) the adapter waits longer for the pong of the cloud: as long as a slow upload needs for what was sent, at most 160 seconds. Before, it disconnected with \"Ping timeout\" while the answer was still on its way, and the editor never got its objects\nAfter a lost connection the adapter always comes back: if it cannot get its app-key at the start because the network or the server is away (timeout, no DNS, reset, 5xx), it tries again after 10 seconds, then twice as long each time, at most every 5 minutes. Before, only \"connection refused\" was retried; any other network error (e.g. `ETIMEDOUT`) ended the start, and the instance stayed alive without a connection to the cloud. The request for the app-key now gives up after 15 seconds instead of minutes. A wrong login still stops with an error",
         "de": "Umstellung auf Socket.io 4 vorbereitet: Eine Cloud-Adresse mit `wss: //` ist mit Socket.io 4 verbunden. Ist er nicht erreichbar, geht der Adapter zurück zur Cloud\nEine Cloud-Adresse zählt zu ioBroker.Pro, wenn sie „iobroker.pro“ enthält, egal wie Protokoll und Port sie heißt. <port>Vorher nur https://iobroker.pro: <port>`, also ein Pro-Key mit `wss: //iobroker.pro:` ging an https://iobroker.pro:10555\nNach einer großen Antwort (z. B. alle Objekte für den Editor von Vis-2 über die Cloud) wartet der Adapter länger auf die Cloud: maximal 160 Sekunden. Vorher brach es mit „Ping Timeout“ ab, als die Antwort noch lief, und der Editor bekam nie seine Objekte\nNach einem Verbindungsabbruch kommt der Adapter immer zurück: Wenn er seinen App-Key nicht bekommt, weil das Netzwerk oder der Server weg ist (Timeout, kein DNS, Reset, 5xx), versucht er es nach 10 Sekunden erneut, dann zweimal so lang, höchstens alle 5 Minuten. Vorher wurde nur „Verbindung verweigert“ wiederholt. Jeder andere Netzwerkfehler (z. B. `ETIMEDOUT`) beendete den Start und die Instanz lief ohne Verbindung zur Cloud. Die App-Key-Anfrage gibt jetzt nach 15 Sekunden statt Minuten auf. Ein falscher Login führt immer noch zu einem Fehler",
@@ -106,19 +119,6 @@
         "pl": "Dodano przyciski, aby sprawdzić, czy aplikacje są uruchomione i dostępne",
         "uk": "Додані кнопки, щоб перевірити, чи програми запущені та доступні",
         "zh-cn": "添加了用于检查应用程序是否正在运行且可访问的按钮"
-      },
-      "6.2.6": {
-        "en": "Added new App state: onScreen",
-        "de": "Neuer App-Status: OnScreen",
-        "ru": "Добавлено новое состояние приложения: OnScreen",
-        "pt": "Novo estado do app: na tela",
-        "nl": "Nieuwe status van de app toegevoegd: OnScreen",
-        "fr": "Nouvel état de l'app : OnScreen",
-        "it": "Nuovo stato app: OnScreen",
-        "es": "Se ha añadido un nuevo estado: En pantalla",
-        "pl": "Dodano nowy stan aplikacji: OnScreen",
-        "uk": "Додано новий стан програми: на екрані",
-        "zh-cn": "添加了新的应用程序状态：OnScreen"
       }
     },
     "authors": [

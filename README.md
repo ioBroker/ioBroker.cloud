@@ -123,7 +123,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 7.0.0 (2026-11-28)
 * (@GermanBluefox) (breaking) The adapter speaks only socket.io 4, with every address: `https://` and `wss://` name the same now. The clouds iobroker.net and iobroker.pro and their first address (port 10555) speak socket.io 4 and 1.7. socket.io-client 1.7 with its old dependencies is gone, and with it the way back to socket.io 1.7 when socket.io 4 could not be reached. An own cloud has to speak socket.io 4
 * (@GermanBluefox) An address with the scheme in upper case (e.g. `HTTPS://iobroker.pro:10555`) is connected with TLS. Before, socket.io-client 4 took it for no TLS on port 80
 
@@ -144,9 +144,6 @@ Now they could be found in `cloud.X.devices.NAME`:
 
 ### 6.2.10 (2026-10-14)
 * (@GermanBluefox) Corrected the loading of materialized configurations on ioBroker.pro
-
-### 6.2.8 (2026-10-12)
-* (@GermanBluefox) The states `alive` and `onScreen` of an app device are corrected to type boolean if an earlier version created them as string, so values written to them are no longer refused
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
