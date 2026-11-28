@@ -48,8 +48,6 @@ const Net = __importStar(require("node:net"));
 // @ts-expect-error Give to socket.io 1.7 the old ws lib and not the Node.js `undici`
 global.WebSocket = ws_1.default;
 const TEXT_PING_TIMEOUT = 'Ping timeout';
-/** After so many failed attempts in a row with socket.io 4, the adapter goes back to the cloud of today */
-const FAILED_ATTEMPTS_BEFORE_FALLBACK = 3;
 /**
  * The two indicators a visu app reports, and how long each may go unheard.
  *
@@ -68,10 +66,6 @@ const OUTDATED_ALIVE_NAME = 'If app is running and connected';
 class CloudAdapter extends adapter_core_1.Adapter {
     redirectRunning = false; // is redirect in progress?
     socket = null;
-    /** The address with socket.io 1.7 to go back to, if the cloud cannot be reached with socket.io 4 */
-    fallbackCloudUrl = '';
-    /** Failed connection attempts in a row with socket.io 4 */
-    failedAttempts = 0;
     /** Failed requests for the app-key in a row (no network, server down) */
     appKeyAttempts = 0;
     ioSocket = null;
@@ -1218,7 +1212,6 @@ class CloudAdapter extends adapter_core_1.Adapter {
         }
     };
     onConnect = () => {
-        this.failedAttempts = 0;
         if (!this.cloudConnected) {
             this.log.info('Connection changed: connect');
             this.cloudConnected = true;
@@ -1272,7 +1265,6 @@ class CloudAdapter extends adapter_core_1.Adapter {
         }
         else if (data.notSave) {
             this.redirectRunning = true;
-            this.failedAttempts = 0;
             this.log.info(`Adapter redirected temporally to "${data.url}" ${(0, cloudSocket_1.isProUrl)(this.config.cloudUrl) ? 'in 30 seconds' : 'in one minute'}. Reason: ${data && data.reason ? data.reason : 'command from server'}`);
             this.config.cloudUrl = data.url;
             if (this.socket) {
@@ -1294,7 +1286,6 @@ class CloudAdapter extends adapter_core_1.Adapter {
                                 this.log.error(`redirectAdapter [setForeignObject]: ${err}`);
                             }
                             this.config.cloudUrl = data.url;
-                            this.failedAttempts = 0;
                             if (this.socket) {
                                 this.socket.disconnect();
                                 this.socket.off();
@@ -1334,28 +1325,6 @@ class CloudAdapter extends adapter_core_1.Adapter {
             }
         });
     };
-    /**
-     * Goes back to the cloud of today, if the cloud with socket.io 4 cannot be reached.
-     *
-     * The adapter only gets there by a redirect or by its settings. If that cloud is down, the cloud of today takes
-     * the adapter again - or redirects it anew, as long as it wants. So socket.io 4 can be switched off on the server
-     * at any time.
-     *
-     * @param protocol the protocol of the attempt that failed
-     */
-    fallBackIfUnreachable(protocol) {
-        if (protocol !== 'socket.io-4' || !this.fallbackCloudUrl) {
-            return;
-        }
-        this.failedAttempts++;
-        if (this.failedAttempts < FAILED_ATTEMPTS_BEFORE_FALLBACK) {
-            return;
-        }
-        this.log.warn(`Cannot reach ${this.config.cloudUrl} with socket.io 4 after ${this.failedAttempts} attempts, going back to ${this.fallbackCloudUrl}`);
-        this.failedAttempts = 0;
-        this.config.cloudUrl = this.fallbackCloudUrl;
-        this.startConnect(true);
-    }
     // this is a bug of socket.io
     // sometimes auto-reconnect does not work.
     startConnect(immediately) {
@@ -1812,8 +1781,7 @@ ${afterList.join('\n')}`);
                 this.server = this.getConnectionString(obj, 'web');
             }
         }
-        const protocol = (0, cloudSocket_1.getCloudProtocol)(this.config.cloudUrl);
-        this.log.debug(`Connection attempt to ${this.config.cloudUrl} (${protocol}) ...`);
+        this.log.debug(`Connection attempt to ${this.config.cloudUrl} ...`);
         if (this.socket) {
             this.socket.disconnect();
             this.socket.off();
@@ -1828,7 +1796,6 @@ ${afterList.join('\n')}`);
         }
         this.socket.on('connect_error', (error) => {
             this.log.error(`Error while connecting to cloud: ${error}`);
-            this.fallBackIfUnreachable(protocol);
         });
         // cannot use "pong" because reserved by socket.io
         this.socket.on('pongg', ( /*error*/) => {
@@ -2438,7 +2405,7 @@ ${afterList.join('\n')}`);
         }
         if (this.apikey?.startsWith('@pro_')) {
             if (!(0, cloudSocket_1.isProUrl)(this.config.cloudUrl)) {
-                this.config.cloudUrl = cloudSocket_1.LEGACY_URL_PRO;
+                this.config.cloudUrl = cloudSocket_1.DEFAULT_URL_PRO;
             }
         }
         else {
@@ -2463,14 +2430,7 @@ ${afterList.join('\n')}`);
         await this.setStateAsync('info.connection', false, true);
         // Signal whether an SSH server is reachable here, so the admin GUI can guide the remote-shell setup.
         void this.checkSshAvailability();
-        this.config.cloudUrl = this.config.cloudUrl || cloudSocket_1.LEGACY_URL_NET;
-        // A configured socket.io 1.7 address stays the one to go back to, e.g. an own cloud
-        if ((0, cloudSocket_1.getCloudProtocol)(this.config.cloudUrl) === 'socket.io-1') {
-            this.fallbackCloudUrl = this.config.cloudUrl;
-        }
-        else {
-            this.fallbackCloudUrl = this.apikey?.startsWith('@pro_') ? cloudSocket_1.LEGACY_URL_PRO : cloudSocket_1.LEGACY_URL_NET;
-        }
+        this.config.cloudUrl = this.config.cloudUrl || cloudSocket_1.DEFAULT_URL_NET;
         if (!this.apikey) {
             return this.log.error('No api-key found. Please get one on https://iobroker.net');
         }

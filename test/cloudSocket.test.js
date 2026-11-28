@@ -1,10 +1,9 @@
 'use strict';
 /**
- * The choice of the protocol by the address of the cloud, and a real connection with socket.io 4.
+ * The addresses of the cloud, and a real connection with socket.io 4 - the only protocol of the adapter since 7.0.0.
  *
- * socket.io 1.7 is what every installation uses today; it is not tested here against a server, because its server
- * would bring the old dependencies into the project. socket.io 4 is tested against a real server: what the adapter
- * relies on - answers (acks) in both directions, binary data, removing all listeners - has to work as with 1.7.
+ * What the adapter relies on - answers (acks) in both directions, binary data, removing all listeners - is tested
+ * against a real server, with every scheme of the address.
  *
  * Needs a build first: `npm run build` (or `tsc -p tsconfig.build.json`).
  */
@@ -13,13 +12,12 @@ const http = require('node:http');
 const { Server } = require('socket.io');
 const {
     createCloudSocket,
-    getCloudProtocol,
     isProUrl,
     pongTimeout,
     sentBytes,
     toHttpUrl,
-    LEGACY_URL_NET,
-    LEGACY_URL_PRO,
+    DEFAULT_URL_NET,
+    DEFAULT_URL_PRO,
     MAX_PONG_TIMEOUT,
     SLOWEST_UPLOAD,
 } = require('../build/lib/cloudSocket');
@@ -47,24 +45,22 @@ const ask = (socket, ...args) =>
         });
     });
 
-describe('cloudSocket: the protocol by the address', () => {
-    it('keeps socket.io 1.7 for http and https', () => {
-        assert.equal(getCloudProtocol('https://iobroker.pro:10555'), 'socket.io-1');
-        assert.equal(getCloudProtocol('http://localhost:10555'), 'socket.io-1');
-        assert.equal(getCloudProtocol(LEGACY_URL_NET), 'socket.io-1');
-        assert.equal(getCloudProtocol(LEGACY_URL_PRO), 'socket.io-1');
+describe('cloudSocket: the addresses', () => {
+    it('starts with the redirectors of the clouds', () => {
+        assert.equal(DEFAULT_URL_NET, 'https://iobroker.net:10555');
+        assert.equal(DEFAULT_URL_PRO, 'https://iobroker.pro:10555');
+        assert.equal(isProUrl(DEFAULT_URL_PRO), true);
+        assert.equal(isProUrl(DEFAULT_URL_NET), false);
     });
 
-    it('takes socket.io 4 for ws and wss, whatever the case', () => {
-        assert.equal(getCloudProtocol('wss://iobroker.pro:10556'), 'socket.io-4');
-        assert.equal(getCloudProtocol('ws://localhost:10556'), 'socket.io-4');
-        assert.equal(getCloudProtocol('WSS://iobroker.pro:10556'), 'socket.io-4');
-    });
-
-    it('turns ws and wss into http and https', () => {
+    it('turns ws and wss into http and https, whatever the case', () => {
         assert.equal(toHttpUrl('wss://iobroker.pro:10556'), 'https://iobroker.pro:10556');
+        assert.equal(toHttpUrl('WSS://iobroker.pro:10556'), 'https://iobroker.pro:10556');
         assert.equal(toHttpUrl('ws://localhost:10556'), 'http://localhost:10556');
         assert.equal(toHttpUrl('https://iobroker.pro:10555'), 'https://iobroker.pro:10555');
+        // socket.io-client takes an upper case scheme for no TLS on port 80
+        assert.equal(toHttpUrl('HTTPS://iobroker.pro:10555'), 'https://iobroker.pro:10555');
+        assert.equal(toHttpUrl('Http://localhost:10555'), 'http://localhost:10555');
     });
 
     it('knows the addresses of ioBroker.pro', () => {
@@ -222,15 +218,18 @@ describe('cloudSocket: socket.io 4 against a real server', () => {
         assert.ok(answer >= body.length && answer < body.length + 200, `binary answer: ${answer}`);
     });
 
-    it('counts what it sends with socket.io 1.7 too', async () => {
-        // the server of socket.io 4 speaks engine.io 3 as well: no old dependencies for the test
-        const oldHttp = http.createServer();
-        const oldServer = new Server(oldHttp, { transports: ['websocket'], allowEIO3: true });
-        await new Promise(resolve => oldHttp.listen(0, '127.0.0.1', resolve));
-        const received = new Promise(resolve => oldServer.on('connection', socket => socket.on('big', resolve)));
-        client = createCloudSocket(`http://127.0.0.1:${oldHttp.address().port}`, OPTIONS);
+    it('connects with socket.io 4 to an http:// address too, as the cloud and its redirector speak both', async () => {
+        // as the redirector and the cloud: socket.io 4 that speaks engine.io 3 (socket.io 1.7) as well
+        const bothHttp = http.createServer();
+        const bothServer = new Server(bothHttp, { transports: ['websocket'], allowEIO3: true });
+        await new Promise(resolve => bothHttp.listen(0, '127.0.0.1', resolve));
+        const connected = once(bothServer, 'connection');
+        client = createCloudSocket(`http://127.0.0.1:${bothHttp.address().port}`, OPTIONS);
         try {
             await once(client, 'connect');
+            const [socket] = await connected;
+            assert.equal(socket.conn.protocol, 4, 'engine.io 4 = socket.io 4');
+            const received = new Promise(resolve => socket.on('big', resolve));
             const start = sentBytes(client);
 
             client.emit('big', 'x'.repeat(100_000));
@@ -240,7 +239,7 @@ describe('cloudSocket: socket.io 4 against a real server', () => {
         } finally {
             client.disconnect();
             client = null;
-            await new Promise(resolve => oldServer.close(() => resolve()));
+            await new Promise(resolve => bothServer.close(() => resolve()));
         }
     });
 });

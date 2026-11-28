@@ -1,17 +1,12 @@
-import legacyIo from 'socket.io-client-legacy';
 import { io } from 'socket.io-client';
 
 /**
- * The protocol the cloud speaks under an address.
+ * What the adapter uses of a socket of socket.io-client 4.
  *
- * Every adapter in the field connects with socket.io 1.7, so the cloud keeps speaking it under `https://`. A cloud
- * with socket.io 4 is named with `wss://` (or `ws://`): the scheme tells the protocol, so a redirect of the cloud
- * only has to name the address. The cloud redirects by the version of the adapter, so an adapter that knows only
- * socket.io 1.7 is never sent there.
+ * The adapter speaks only socket.io 4. The cloud and its redirector speak socket.io 4 and 1.7 on the same ports, the
+ * latter for the adapters before 6.4.0; so `https://` and `wss://` name the same address. Before 7.0.0 the scheme
+ * chose the protocol.
  */
-export type CloudProtocol = 'socket.io-1' | 'socket.io-4';
-
-/** The two clients share everything the adapter uses */
 export interface CloudSocket {
     readonly connected: boolean;
     on(event: string, listener: (...args: any[]) => void): CloudSocket;
@@ -30,26 +25,18 @@ export interface CloudSocketOptions {
     timeout: number;
 }
 
-/** The address of the cloud of today, the one to go back to if socket.io 4 cannot be reached */
-export const LEGACY_URL_PRO = 'https://iobroker.pro:10555';
-export const LEGACY_URL_NET = 'https://iobroker.net:10555';
+/** The redirectors of the clouds: the first address of the adapter */
+export const DEFAULT_URL_PRO = 'https://iobroker.pro:10555';
+export const DEFAULT_URL_NET = 'https://iobroker.net:10555';
 
 /**
- * The protocol of an address
- *
- * @param url address of the cloud
- */
-export function getCloudProtocol(url: string): CloudProtocol {
-    return /^wss?:\/\//i.test(url) ? 'socket.io-4' : 'socket.io-1';
-}
-
-/**
- * The address with `http(s)://` - what socket.io and the HTTP services of the cloud (e.g. Polly) expect
+ * The address with `http(s)://` - what socket.io-client and the HTTP services of the cloud (e.g. Polly) expect
  *
  * @param url address of the cloud
  */
 export function toHttpUrl(url: string): string {
-    return url.replace(/^ws(s?):\/\//i, 'http$1://');
+    // the scheme in lower case: socket.io-client takes "HTTPS://" for no TLS on port 80
+    return url.replace(/^(\w+):\/\//, (_all, scheme: string) => `${scheme.toLowerCase().replace(/^ws/, 'http')}://`);
 }
 
 /**
@@ -62,7 +49,7 @@ export function isProUrl(url: string): boolean {
 }
 
 /**
- * Connects with the protocol the address names.
+ * Connects with socket.io 4, whatever scheme the address names.
  *
  * @param url address of the cloud
  * @param options how to connect
@@ -79,8 +66,7 @@ export function createCloudSocket(url: string, options: CloudSocketOptions): Clo
         timeout: options.timeout,
     };
 
-    const socket: CloudSocket =
-        getCloudProtocol(url) === 'socket.io-4' ? io(toHttpUrl(url), common) : legacyIo(url, common);
+    const socket: CloudSocket = io(toHttpUrl(url), common);
     countSent((socket as any).io);
     return socket;
 }

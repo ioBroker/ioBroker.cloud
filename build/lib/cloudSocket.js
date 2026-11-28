@@ -1,35 +1,23 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MAX_PONG_TIMEOUT = exports.SLOWEST_UPLOAD = exports.LEGACY_URL_NET = exports.LEGACY_URL_PRO = void 0;
-exports.getCloudProtocol = getCloudProtocol;
+exports.MAX_PONG_TIMEOUT = exports.SLOWEST_UPLOAD = exports.DEFAULT_URL_NET = exports.DEFAULT_URL_PRO = void 0;
 exports.toHttpUrl = toHttpUrl;
 exports.isProUrl = isProUrl;
 exports.createCloudSocket = createCloudSocket;
 exports.sentBytes = sentBytes;
 exports.pongTimeout = pongTimeout;
-const socket_io_client_legacy_1 = __importDefault(require("socket.io-client-legacy"));
 const socket_io_client_1 = require("socket.io-client");
-/** The address of the cloud of today, the one to go back to if socket.io 4 cannot be reached */
-exports.LEGACY_URL_PRO = 'https://iobroker.pro:10555';
-exports.LEGACY_URL_NET = 'https://iobroker.net:10555';
+/** The redirectors of the clouds: the first address of the adapter */
+exports.DEFAULT_URL_PRO = 'https://iobroker.pro:10555';
+exports.DEFAULT_URL_NET = 'https://iobroker.net:10555';
 /**
- * The protocol of an address
- *
- * @param url address of the cloud
- */
-function getCloudProtocol(url) {
-    return /^wss?:\/\//i.test(url) ? 'socket.io-4' : 'socket.io-1';
-}
-/**
- * The address with `http(s)://` - what socket.io and the HTTP services of the cloud (e.g. Polly) expect
+ * The address with `http(s)://` - what socket.io-client and the HTTP services of the cloud (e.g. Polly) expect
  *
  * @param url address of the cloud
  */
 function toHttpUrl(url) {
-    return url.replace(/^ws(s?):\/\//i, 'http$1://');
+    // the scheme in lower case: socket.io-client takes "HTTPS://" for no TLS on port 80
+    return url.replace(/^(\w+):\/\//, (_all, scheme) => `${scheme.toLowerCase().replace(/^ws/, 'http')}://`);
 }
 /**
  * Is it an address of ioBroker.pro? It only has to contain "iobroker.pro", whatever protocol and port it names
@@ -40,7 +28,7 @@ function isProUrl(url) {
     return url.toLowerCase().includes('iobroker.pro');
 }
 /**
- * Connects with the protocol the address names.
+ * Connects with socket.io 4, whatever scheme the address names.
  *
  * @param url address of the cloud
  * @param options how to connect
@@ -56,7 +44,7 @@ function createCloudSocket(url, options) {
         reconnectionDelayMax: 120000,
         timeout: options.timeout,
     };
-    const socket = getCloudProtocol(url) === 'socket.io-4' ? (0, socket_io_client_1.io)(toHttpUrl(url), common) : (0, socket_io_client_legacy_1.default)(url, common);
+    const socket = (0, socket_io_client_1.io)(toHttpUrl(url), common);
     countSent(socket.io);
     return socket;
 }
