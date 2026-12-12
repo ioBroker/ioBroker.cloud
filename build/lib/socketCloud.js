@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const node_events_1 = __importDefault(require("node:events"));
 const ws_1 = __importDefault(require("ws")); // used for lovelace
 const socket_classes_1 = require("@iobroker/socket-classes");
+const jarvisSocket_1 = require("./jarvisSocket");
 process.on('uncaughtException', (err) => {
     // Handle the error safely
     console.error(err);
@@ -15,14 +16,19 @@ class SocketCloud extends socket_classes_1.SocketAdmin {
     events = new node_events_1.default();
     lovelaceSockets = {};
     lovelaceServer;
-    constructor(socket, settings, adapter, lovelaceServer) {
+    /** The browsers of jarvis: their packets go to the jarvis server of this installation */
+    jarvis;
+    constructor(socket, settings, adapter, lovelaceServer, jarvisServer) {
         super(settings, adapter);
         this.lovelaceSockets = {};
         this.lovelaceServer = lovelaceServer || null;
+        this.jarvis = new jarvisSocket_1.JarvisRelay(adapter.log, (id, data) => socket.emit('jv', id, data), jarvisServer || null);
         this.events = new node_events_1.default();
         socket._apiKeyOk = false;
         this.addEventHandler('disconnect', socket => {
             socket._apiKeyOk = false;
+            // the browsers of jarvis are gone with the connection: the cloud has closed them
+            this.jarvis.closeAll();
             // The web clients behind this connection are gone with it, and the cloud cannot send
             // a `cloudDisconnect` for them anymore. Their subscriptions are counted in the commands:
             // if they were not released, ioBroker kept delivering the state changes, the adapter kept
@@ -292,6 +298,11 @@ class SocketCloud extends socket_classes_1.SocketAdmin {
                     }
                 }
             }
+            else if (command === 'jv') {
+                // jarvis: a socket.io packet of its client, or the connection (with an answer) and its close
+                const callback = typeof args[1] === 'function' ? args[1] : undefined;
+                this.jarvis.handle(socketId, args[0], callback);
+            }
             else {
                 this.adapter.log.error(`Received unknown command 1: ${command}`);
                 let func = null;
@@ -324,6 +335,14 @@ class SocketCloud extends socket_classes_1.SocketAdmin {
     }
     redirectAdapter(data) {
         this.events.emit('cloudRedirect', data);
+    }
+    /**
+     * The jarvis instance changed: new browsers of jarvis go to this server
+     *
+     * @param server e.g. `ws://127.0.0.1:8400`, null if none
+     */
+    setJarvisServer(server) {
+        this.jarvis.setServer(server);
     }
     waitForConnect(data) {
         this.events.emit('connectWait', data ? data.delaySeconds || 30 : 30);

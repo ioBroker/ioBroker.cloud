@@ -277,6 +277,20 @@
                     "help": "only on pro",
                     "disabled": "(data.useCredentials && data.server !== 'iobroker.pro') || (!data.useCredentials && !data.apikey.startsWith('@pro_'))"
                 },
+                "jarvis": {
+                    "type": "instance",
+                    "long": true,
+                    "adapter": "jarvis",
+                    "allowDeactivate": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4,
+                    "label": "Allow jarvis access",
+                    "help": "only on pro",
+                    "disabled": "(data.useCredentials && data.server !== 'iobroker.pro') || (!data.useCredentials && !data.apikey.startsWith('@pro_'))"
+                },
                 "_adminAlive": {
                     "newLine": true,
                     "type": "alive",
@@ -293,6 +307,16 @@
                     "type": "alive",
                     "textAlive": "",
                     "instance": "${data.lovelace}",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_jarvisAlive": {
+                    "type": "alive",
+                    "textAlive": "",
+                    "instance": "${data.jarvis}",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,

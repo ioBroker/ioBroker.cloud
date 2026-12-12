@@ -77,6 +77,8 @@ export class CloudAdapter extends Adapter {
     private server: string | null = 'http://localhost:8082';
     private adminServer: string | null = 'http://localhost:8081';
     private lovelaceServer: string | null = 'http://localhost:8091';
+    /** The socket of the jarvis instance, e.g. `ws://127.0.0.1:8400`; null without one */
+    private jarvisServer: string | null = null;
     private webSupportsConfig = false;
     /** The `defaultUser` of the instances the cloud forwards to */
     private readonly instanceUsers: { web?: string; admin?: string; lovelace?: string } = {};
@@ -190,6 +192,14 @@ export class CloudAdapter extends Adapter {
                 this.startConnect(true);
             } else {
                 this.reconnectOnNewSocketUser('lovelace', obj);
+            }
+        } else if (id === this.config.jarvis) {
+            // no reconnect: the next browser of jarvis goes to the new address
+            const _jarvisServer = this.getJarvisConnection(obj as ioBroker.InstanceObject | null | undefined);
+            if (_jarvisServer !== this.jarvisServer) {
+                this.jarvisServer = _jarvisServer;
+                this.log.info(`jarvis instance ${_jarvisServer ? `on ${_jarvisServer}` : 'is not available'}`);
+                this.ioSocket?.setJarvisServer(_jarvisServer);
             }
         }
 
@@ -845,6 +855,29 @@ export class CloudAdapter extends Adapter {
             this.log.error(`Unknown instance for ${name} "${obj?._id || ''}"`);
         }
         return conn;
+    }
+
+    /**
+     * Where the socket of a jarvis instance is reached: its socket port - 8400 + the number of the instance when
+     * jarvis detects it itself - with TLS if jarvis has its certificates. jarvis listens on all addresses.
+     *
+     * @param obj the object of the jarvis instance
+     */
+    getJarvisConnection(obj: ioBroker.InstanceObject | null | undefined): string | null {
+        if (!obj?.common || !obj.native) {
+            this.log.error(`Unknown instance for jarvis "${obj?._id || ''}"`);
+            return null;
+        }
+        if (!obj.common.enabled) {
+            this.log.warn(
+                `Instance ${obj._id.replace('system.adapter.', '')} not enabled. Please enable adapter instance for cloud`,
+            );
+            return null;
+        }
+        const defaultPort = 8400 + (parseInt(obj._id.split('.').pop() || '0', 10) || 0);
+        const port = obj.native.autoDetect === true ? defaultPort : parseInt(obj.native.socketPort, 10) || defaultPort;
+        const secure = !!obj.native.socketSecure && !!obj.native.certPublic && !!obj.native.certPrivate;
+        return `${secure ? 'wss' : 'ws'}://127.0.0.1:${port}`;
     }
 
     /**
@@ -1562,6 +1595,7 @@ export class CloudAdapter extends Adapter {
             },
             this,
             this.lovelaceServer,
+            this.jarvisServer,
         );
 
         this.ioSocket.on('connect', this.onConnect);
@@ -2045,6 +2079,10 @@ ${afterList.join('\n')}`,
                 );
             }
         }
+        if (this.config.jarvis) {
+            const obj = await this.getForeignObjectAsync(this.config.jarvis).catch(() => null);
+            this.jarvisServer = this.getJarvisConnection(obj as ioBroker.InstanceObject | null | undefined);
+        }
         if (this.config.instance) {
             const obj = await this.getForeignObjectAsync(this.config.instance).catch(() => null);
             this.instanceUsers.web = CloudAdapter.getInstanceUser(obj);
@@ -2067,7 +2105,7 @@ ${afterList.join('\n')}`,
             timeout: parseInt(this.config.connectionTimeout as any as string, 10) || 10000,
         });
 
-        if (this.server || this.lovelaceServer || this.adminServer) {
+        if (this.server || this.lovelaceServer || this.adminServer || this.jarvisServer) {
             this.initConnect();
         }
 
@@ -2845,6 +2883,7 @@ ${afterList.join('\n')}`,
         } else {
             this.config.allowAdmin = false;
             this.config.lovelace = false;
+            this.config.jarvis = false;
         }
 
         if (this.config.replaces) {
@@ -2907,6 +2946,9 @@ ${afterList.join('\n')}`,
         if (this.config.lovelace && !this.config.lovelace.startsWith('system.adapter.')) {
             this.config.lovelace = `system.adapter.${this.config.lovelace}`;
         }
+        if (this.config.jarvis && !this.config.jarvis.startsWith('system.adapter.')) {
+            this.config.jarvis = `system.adapter.${this.config.jarvis}`;
+        }
 
         this.subscribeStates('smart.*');
         this.subscribeStates('remote.command');
@@ -2927,6 +2969,13 @@ ${afterList.join('\n')}`,
         if (this.config.lovelace) {
             try {
                 await this.subscribeForeignObjectsAsync(this.config.lovelace);
+            } catch (err) {
+                this.log.error(`Cannot subscribe: ${err}`);
+            }
+        }
+        if (this.config.jarvis) {
+            try {
+                await this.subscribeForeignObjectsAsync(this.config.jarvis);
             } catch (err) {
                 this.log.error(`Cannot subscribe: ${err}`);
             }

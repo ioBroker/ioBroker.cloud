@@ -9,6 +9,7 @@
     "Allow admin access": "Allow admin access",
     "Allow admin access (only pro)": "Allow admin access (only pro)",
     "Allow lovelace access": "Allow lovelace access",
+    "Allow jarvis access": "Allow jarvis access",
     "Allow self-signed certificates": "Allow self-signed certificates",
     "Are you sure?": "Are you sure?",
     "Authentication must be disabled. You can create second instance extra for cloud.": "Authentication must be disabled. You can create a second instance extra for the cloud.",

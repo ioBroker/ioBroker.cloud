@@ -200,6 +200,7 @@
     "text2command": "0",
     "allowAdmin": "",
     "lovelace": "",
+    "jarvis": "",
     "noCommon": false,
     "useCredentials": true,
     "sshEnabled": false,

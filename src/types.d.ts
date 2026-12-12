@@ -13,6 +13,8 @@ export interface CloudAdapterConfig {
     language: Adapter.Language;
     login: string;
     lovelace: string | false;
+    /** The jarvis instance whose socket the cloud reaches (`system.adapter.jarvis.0`), only on pro */
+    jarvis: string | false;
     noCommon: boolean;
     pass: string;
     credentialType?: 'manager' | 'manual';

@@ -84,6 +84,8 @@ class CloudAdapter extends adapter_core_1.Adapter {
     server = 'http://localhost:8082';
     adminServer = 'http://localhost:8081';
     lovelaceServer = 'http://localhost:8091';
+    /** The socket of the jarvis instance, e.g. `ws://127.0.0.1:8400`; null without one */
+    jarvisServer = null;
     webSupportsConfig = false;
     /** The `defaultUser` of the instances the cloud forwards to */
     instanceUsers = {};
@@ -184,6 +186,15 @@ class CloudAdapter extends adapter_core_1.Adapter {
             }
             else {
                 this.reconnectOnNewSocketUser('lovelace', obj);
+            }
+        }
+        else if (id === this.config.jarvis) {
+            // no reconnect: the next browser of jarvis goes to the new address
+            const _jarvisServer = this.getJarvisConnection(obj);
+            if (_jarvisServer !== this.jarvisServer) {
+                this.jarvisServer = _jarvisServer;
+                this.log.info(`jarvis instance ${_jarvisServer ? `on ${_jarvisServer}` : 'is not available'}`);
+                this.ioSocket?.setJarvisServer(_jarvisServer);
             }
         }
         this.ioSocket?.send(this.socket, 'objectChange', id, obj);
@@ -748,6 +759,26 @@ class CloudAdapter extends adapter_core_1.Adapter {
             this.log.error(`Unknown instance for ${name} "${obj?._id || ''}"`);
         }
         return conn;
+    }
+    /**
+     * Where the socket of a jarvis instance is reached: its socket port - 8400 + the number of the instance when
+     * jarvis detects it itself - with TLS if jarvis has its certificates. jarvis listens on all addresses.
+     *
+     * @param obj the object of the jarvis instance
+     */
+    getJarvisConnection(obj) {
+        if (!obj?.common || !obj.native) {
+            this.log.error(`Unknown instance for jarvis "${obj?._id || ''}"`);
+            return null;
+        }
+        if (!obj.common.enabled) {
+            this.log.warn(`Instance ${obj._id.replace('system.adapter.', '')} not enabled. Please enable adapter instance for cloud`);
+            return null;
+        }
+        const defaultPort = 8400 + (parseInt(obj._id.split('.').pop() || '0', 10) || 0);
+        const port = obj.native.autoDetect === true ? defaultPort : parseInt(obj.native.socketPort, 10) || defaultPort;
+        const secure = !!obj.native.socketSecure && !!obj.native.certPublic && !!obj.native.certPrivate;
+        return `${secure ? 'wss' : 'ws'}://127.0.0.1:${port}`;
     }
     /**
      * Starts the report of one of the "Test ..." buttons. The lines follow the format of aura's own
@@ -1346,7 +1377,7 @@ class CloudAdapter extends adapter_core_1.Adapter {
             uuid: this.uuid,
             version: this.version,
             defaultUser: this.socketUser,
-        }, this, this.lovelaceServer);
+        }, this, this.lovelaceServer, this.jarvisServer);
         this.ioSocket.on('connect', this.onConnect);
         this.ioSocket.on('disconnect', this.onDisconnect);
         this.ioSocket.on('cloudError', this.onCloudError);
@@ -1773,6 +1804,10 @@ ${afterList.join('\n')}`);
                 this.lovelaceServer = this.getConnectionString(obj, 'lovelace');
             }
         }
+        if (this.config.jarvis) {
+            const obj = await this.getForeignObjectAsync(this.config.jarvis).catch(() => null);
+            this.jarvisServer = this.getJarvisConnection(obj);
+        }
         if (this.config.instance) {
             const obj = await this.getForeignObjectAsync(this.config.instance).catch(() => null);
             this.instanceUsers.web = CloudAdapter.getInstanceUser(obj);
@@ -1791,7 +1826,7 @@ ${afterList.join('\n')}`);
             rejectUnauthorized: !this.config.allowSelfSignedCertificate,
             timeout: parseInt(this.config.connectionTimeout, 10) || 10000,
         });
-        if (this.server || this.lovelaceServer || this.adminServer) {
+        if (this.server || this.lovelaceServer || this.adminServer || this.jarvisServer) {
             this.initConnect();
         }
         this.socket.on('connect_error', (error) => {
@@ -2411,6 +2446,7 @@ ${afterList.join('\n')}`);
         else {
             this.config.allowAdmin = false;
             this.config.lovelace = false;
+            this.config.jarvis = false;
         }
         if (this.config.replaces) {
             const text = [];
@@ -2468,6 +2504,9 @@ ${afterList.join('\n')}`);
         if (this.config.lovelace && !this.config.lovelace.startsWith('system.adapter.')) {
             this.config.lovelace = `system.adapter.${this.config.lovelace}`;
         }
+        if (this.config.jarvis && !this.config.jarvis.startsWith('system.adapter.')) {
+            this.config.jarvis = `system.adapter.${this.config.jarvis}`;
+        }
         this.subscribeStates('smart.*');
         this.subscribeStates('remote.command');
         if (this.config.instance) {
@@ -2489,6 +2528,14 @@ ${afterList.join('\n')}`);
         if (this.config.lovelace) {
             try {
                 await this.subscribeForeignObjectsAsync(this.config.lovelace);
+            }
+            catch (err) {
+                this.log.error(`Cannot subscribe: ${err}`);
+            }
+        }
+        if (this.config.jarvis) {
+            try {
+                await this.subscribeForeignObjectsAsync(this.config.jarvis);
             }
             catch (err) {
                 this.log.error(`Cannot subscribe: ${err}`);

@@ -5,6 +5,8 @@ import WebSocket from 'ws'; // used for lovelace
 import { SocketAdmin, type SocketSettings } from '@iobroker/socket-classes';
 import type { Socket as SocketClient } from '@iobroker/ws-server';
 
+import { JarvisRelay, type JarvisData } from './jarvisSocket';
+
 process.on('uncaughtException', (err: Error): void => {
     // Handle the error safely
     console.error(err);
@@ -21,6 +23,8 @@ export default class SocketCloud extends SocketAdmin {
         };
     } = {};
     private readonly lovelaceServer: string | null;
+    /** The browsers of jarvis: their packets go to the jarvis server of this installation */
+    private readonly jarvis: JarvisRelay;
     declare settings: SocketSettings & { version: string; apikey: string; uuid: string };
 
     constructor(
@@ -28,16 +32,20 @@ export default class SocketCloud extends SocketAdmin {
         settings: SocketSettings & { version: string; apikey: string; uuid: string },
         adapter: ioBroker.Adapter,
         lovelaceServer?: string | null,
+        jarvisServer?: string | null,
     ) {
         super(settings, adapter);
         this.lovelaceSockets = {};
         this.lovelaceServer = lovelaceServer || null;
+        this.jarvis = new JarvisRelay(adapter.log, (id, data) => socket.emit('jv', id, data), jarvisServer || null);
         this.events = new EventEmitter();
 
         socket._apiKeyOk = false;
 
         this.addEventHandler('disconnect', socket => {
             socket._apiKeyOk = false;
+            // the browsers of jarvis are gone with the connection: the cloud has closed them
+            this.jarvis.closeAll();
             // The web clients behind this connection are gone with it, and the cloud cannot send
             // a `cloudDisconnect` for them anymore. Their subscriptions are counted in the commands:
             // if they were not released, ioBroker kept delivering the state changes, the adapter kept
@@ -343,6 +351,10 @@ export default class SocketCloud extends SocketAdmin {
                         this.adapter.log.error(`[Lovelace|${remoteSocketId}] Cannot parse: ${args[0]}`);
                     }
                 }
+            } else if (command === 'jv') {
+                // jarvis: a socket.io packet of its client, or the connection (with an answer) and its close
+                const callback = typeof args[1] === 'function' ? args[1] : undefined;
+                this.jarvis.handle(socketId, args[0] as JarvisData, callback);
             } else {
                 this.adapter.log.error(`Received unknown command 1: ${command}`);
 
@@ -405,6 +417,15 @@ export default class SocketCloud extends SocketAdmin {
 
     redirectAdapter(data: any): void {
         this.events.emit('cloudRedirect', data);
+    }
+
+    /**
+     * The jarvis instance changed: new browsers of jarvis go to this server
+     *
+     * @param server e.g. `ws://127.0.0.1:8400`, null if none
+     */
+    setJarvisServer(server: string | null): void {
+        this.jarvis.setServer(server);
     }
 
     waitForConnect(data?: { delaySeconds?: number }): void {

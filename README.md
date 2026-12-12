@@ -33,6 +33,11 @@ If you allow admin access and the WEB instance has another user than the admin i
 
 Restricted users are not checked for each single change event: if such a user may subscribe to states or objects, it receives the changes of everything matching the pattern, as on any other ioBroker web socket.
 
+### jarvis
+Only on ioBroker.pro. With an instance chosen in "Allow jarvis access", the pages of jarvis in the cloud reach jarvis of this installation: for every browser the adapter opens a connection to the socket of jarvis on this machine (port 8400 + number of the instance, or the socket port set in jarvis; with TLS, if jarvis has its certificates) and passes the messages on without reading them.
+
+jarvis itself does not check users: whoever opens jarvis via the cloud has all its rights. The cloud lets in only the owner of the account and visitors who may use admin.
+
 ### Allow self-signed certificates
 If you use standard iobroker.net cloud, you can deactivate it. This option is only important if your own cloud is used.
 
@@ -123,6 +128,9 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) jarvis via the cloud (only pro): the new setting "Allow jarvis access" chooses the jarvis instance, and the adapter passes the messages of jarvis in the cloud to its socket on this machine. A cloud without jarvis does not use it. Before, jarvis in the cloud tried to reach port 8400 of the cloud and did not connect
+
 ### 7.0.0 (2026-11-28)
 * (@GermanBluefox) (breaking) The adapter speaks only socket.io 4, with every address: `https://` and `wss://` name the same now. The clouds iobroker.net and iobroker.pro and their first address (port 10555) speak socket.io 4 and 1.7. socket.io-client 1.7 with its old dependencies is gone, and with it the way back to socket.io 1.7 when socket.io 4 could not be reached. An own cloud has to speak socket.io 4
 * (@GermanBluefox) An address with the scheme in upper case (e.g. `HTTPS://iobroker.pro:10555`) is connected with TLS. Before, socket.io-client 4 took it for no TLS on port 80
