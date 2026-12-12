@@ -128,7 +128,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 7.1.0 (2026-12-12)
 * (@GermanBluefox) jarvis via the cloud (only pro): the new setting "Allow jarvis access" chooses the jarvis instance, and the adapter passes the messages of jarvis in the cloud to its socket on this machine. A cloud without jarvis does not use it. Before, jarvis in the cloud tried to reach port 8400 of the cloud and did not connect
 
 ### 7.0.0 (2026-11-28)
@@ -149,9 +149,6 @@ Now they could be found in `cloud.X.devices.NAME`:
 * (@GermanBluefox) Added the missing translations and the Ukrainian words for the blockly block
 * (@GermanBluefox) Corrected the responsive sizes of the settings dialog
 * (@GermanBluefox) Removed the unused dependency `cookie-parser`
-
-### 6.2.10 (2026-10-14)
-* (@GermanBluefox) Corrected the loading of materialized configurations on ioBroker.pro
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

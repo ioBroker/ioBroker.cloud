@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "cloud",
-    "version": "7.0.0",
+    "version": "7.1.0",
     "titleLang": {
       "en": "Cloud connection",
       "de": "Cloud-Verbindung",
@@ -29,6 +29,19 @@
       "zh-cn": "连接你的ioBroker服务器的ioBroker云"
     },
     "news": {
+      "7.1.0": {
+        "en": "jarvis via the cloud (only pro): the new setting \"Allow jarvis access\" chooses the jarvis instance, and the adapter passes the messages of jarvis in the cloud to its socket on this machine. A cloud without jarvis does not use it. Before, jarvis in the cloud tried to reach port 8400 of the cloud and did not connect",
+        "de": "Jarvis via the Cloud (nur Pro): Die neue Einstellung „Allow Jarvis Access“ wählt die Jarvis-Instanz aus und der Adapter leitet sie an seinen Socket auf dem Computer weiter. Eine Cloud ohne Jarvis nutzt es nicht. Vorher versuchte Jarvis in der Cloud Port 8400 zu erreichen und kam nicht",
+        "ru": "jarvis через облако (только для профессионалов): новая настройка «Разрешить доступ к jarvis» выбирает экземпляр jarvis, а адаптер передает сообщения jarvis в облаке в свой разъем на этом компьютере. Облако без jarvis не использует его. Ранее jarvis в облаке пытался подключиться к порту 8400 облака, но не подключался",
+        "pt": "jarvis via cloud (only pro): a nova configuração “Permitir acesso ao jarvis” escolhe a instância jarvis, e o adaptador passa as mensagens do jarvis na nuvem para o soquete desta máquina. Uma nuvem sem jarvis não a usa. Antes, jarvis na nuvem tentou acessar a porta 8400 da nuvem e não se conectou",
+        "nl": "jarvis via de cloud (alleen pro): met de nieuwe instelling „Allow jarvis access” wordt de jarvis-instantie gekozen, en de adapter stuurt de berichten van jarvis in de cloud door naar de socket op deze machine. Een cloud zonder Jarvis maakt daar geen gebruik van. Jarvis probeerde vroeger in de cloud poort 8400 van de cloud te bereiken, maar hij maakte geen verbinding",
+        "fr": "jarvis via le cloud (pro uniquement) : le nouveau réglage « Autoriser l'accès à Jarvis » choisit l'instance Jarvis, et l'adaptateur transmet les messages de Jarvis in the Cloud à son socket de cette machine. Un cloud sans Jarvis ne l'utilise pas. Avant, Jarvis avait essayé d'accéder au port 8400 du cloud mais ne s'y connectait pas",
+        "it": "jarvis via cloud (solo pro): la nuova impostazione «Allow jarvis access» sceglie l'istanza jarvis e l'adattatore passa i messaggi di jarvis nel cloud al socket su questa macchina. Un cloud senza jarvis non lo usa. Prima, jarvis nel cloud tentava di accedere alla porta 8400 e non si connetteva",
+        "es": "jarvis via the cloud (solo profesional): la nueva configuración «Permitir el acceso a Jarvis» elige la instancia de Jarvis y el adaptador pasa los mensajes de Jarvis en la nube a su socket de este equipo. Una nube sin Jarvis no la utiliza. Antes, Jarvis in the Cloud intentó llegar al puerto 8400 de la nube y no se conectó",
+        "pl": "jarvis przez chmurę (tylko pro): nowe ustawienie „Zezwalaj na dostęp jarvis” wybiera instancję jarvis, a adapter przekazuje wiadomości jarvis w chmurze do swojego gniazda na tym komputerze. Chmura bez jarvisa go nie używa. Wcześniej jarvis w chmurze próbował dotrzeć do portu 8400 chmury i nie połączył się",
+        "uk": "jarvis через хмару (тільки pro): нова настройка «Дозволити доступ jarvis» вибирає екземпляр jarvis, а адаптер передає повідомлення jarvis у хмарі до свого сокета на цій машині. Хмара без Джарвіса його не використовує. Раніше Джарвіс в хмарі намагався дістатися до порту 8400 хмари і не підключився",
+        "zh-cn": "jarvis via the Cloud（仅限专业版）：新设置 “允许 jarvis 访问” 选择了 jarvis 实例，适配器将云中 jarvis 的消息传递到其在这台计算机上的套接字中。没有贾维斯的云不使用它。以前，云端的 jarvis 尝试访问云端的 8400 端口，但没有连接"
+      },
       "7.0.0": {
         "en": "(breaking) The adapter speaks only socket.io 4, with every address: `https://` and `wss://` name the same now. The clouds iobroker.net and iobroker.pro and their first address (port 10555) speak socket.io 4 and 1.7. socket.io-client 1.7 with its old dependencies is gone, and with it the way back to socket.io 1.7 when socket.io 4 could not be reached. An own cloud has to speak socket.io 4\nAn address with the scheme in upper case (e.g. `HTTPS://iobroker.pro:10555`) is connected with TLS. Before, socket.io-client 4 took it for no TLS on port 80",
         "de": "(kaputt) Der Adapter spricht nur socket.io 4, alle Adressen: `https://` und `wss: //` sind jetzt gleich. Die Clouds iobroker.net und iobroker.pro und ihre erste Adresse (Port 10555) sprechen socket.io 4 und 1.7. socket.io-client 1.7 mit seinen alten Abhängigkeiten ist weg und damit der Weg zurück zu socket.io 1.7, als socket.io 4 nicht erreichbar war. Eine eigene Cloud spricht socket.io 4\nEine Adresse mit Großbuchstaben (z. B. `https://iobroker.pro:10555`) ist mit TLS verbunden. Vorher sah socket.io-client 4 kein TLS auf Port 80",
@@ -106,19 +119,6 @@
         "pl": "Stany „live” i „OnScreen” urządzenia aplikacji są korygowane do typu boolean, jeśli wcześniejsza wersja utworzyła je jako ciąg znaków, więc wartości zapisane do nich nie są już odrzucane",
         "uk": "Стани `live` і `onScreen` пристрою додатка виправляються на тип булевого, якщо попередня версія створила їх як рядок, тому значення, записані на них, більше не відхиляються",
         "zh-cn": "如果早期版本将应用设备的 “活着” 和 “onScreen” 状态创建为字符串，则将它们更正为布尔类型，因此写入它们的值不再被拒绝"
-      },
-      "6.2.7": {
-        "en": "Added buttons to check if the applications are running and reachable",
-        "de": "Neue Buttons, um zu prüfen, ob Apps laufen und erreichbar sind",
-        "ru": "Добавлены кнопки для проверки того, запущены ли приложения и доступны ли они",
-        "pt": "Botões adicionados para verificar se o app está em execução",
-        "nl": "Knoppen toegevoegd om te controleren of de toepassingen actief en bereikbaar zijn",
-        "fr": "Ajout de boutons pour vérifier si les applications fonctionnent et sont joignables",
-        "it": "Aggiunti pulsanti per verificare se le app sono attive",
-        "es": "Se han añadido botones para comprobar si las aplicaciones funcionan y son accesibles",
-        "pl": "Dodano przyciski, aby sprawdzić, czy aplikacje są uruchomione i dostępne",
-        "uk": "Додані кнопки, щоб перевірити, чи програми запущені та доступні",
-        "zh-cn": "添加了用于检查应用程序是否正在运行且可访问的按钮"
       }
     },
     "authors": [
