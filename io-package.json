@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "cloud",
-    "version": "7.1.0",
+    "version": "7.1.1",
     "titleLang": {
       "en": "Cloud connection",
       "de": "Cloud-Verbindung",
@@ -29,6 +29,19 @@
       "zh-cn": "连接你的ioBroker服务器的ioBroker云"
     },
     "news": {
+      "7.1.1": {
+        "en": "7.1.0 was not published: its tests could not set up js-controller 8, which has no install script any more. The tests use @iobroker/testing 6.3.4 now, which does it",
+        "de": "7.1.0 wurde nicht veröffentlicht: JS-Controller 8 ohne Installationsskript konnte nicht installiert werden. Die Tests nutzen jetzt @iobroker /testing 6.3.4, was",
+        "ru": "Версия 7.1.0 не была опубликована: в ее тестах не удалось настроить js-controller 8, в котором больше нет сценария установки. Теперь в тестах используется @iobroker /testing 6.3.4, который и делает это",
+        "pt": "7.1.0 não foi publicado: seus testes não configuraram o js-controller 8, que não tem mais script. Os testes usam @iobroker /testing 6.3.4 agora",
+        "nl": "7.1.0 werd niet gepubliceerd: in de tests kon geen js-controller 8 worden ingesteld, omdat er geen installatiescript meer is. De tests gebruiken nu @iobroker /testing 6.3.4, en dat doet het",
+        "fr": "La 7.1.0 n'a pas été publiée : ses tests n'ont pas pu configurer js-controller 8, qui n'a plus de script. Les tests utilisent @iobroker /testing 6.3.4 maintenant",
+        "it": "7.1.0 non è stato pubblicato: i test non hanno più impostato js-controller 8, senza script. I test usano @iobroker /testing 6.3.4 ora, che fa",
+        "es": "7.1.0 no se publicó: sus pruebas no pudieron configurar js-controller 8, que ya no tiene guion de instalación. Las pruebas usan @iobroker /testing 6.3.4 ahora, y",
+        "pl": "7.1.0 nie został opublikowany: jego testy nie mogły skonfigurować js-controller 8, który nie ma już skryptu instalacyjnego. Testy używają teraz @iobroker /testing 6.3.4, co to robi",
+        "uk": "7.1.0 не було опубліковано: його тести не змогли налаштувати js-controller 8, який більше не має сценарію встановлення. Тести зараз використовують @iobroker /testing 6.3.4, що робить це",
+        "zh-cn": "7.1.0 尚未发布：它的测试无法设置 js-controller 8，它已经没有安装脚本了。测试现在使用 @iobroker /testing 6.3.4，行得通"
+      },
       "7.1.0": {
         "en": "jarvis via the cloud (only pro): the new setting \"Allow jarvis access\" chooses the jarvis instance, and the adapter passes the messages of jarvis in the cloud to its socket on this machine. A cloud without jarvis does not use it. Before, jarvis in the cloud tried to reach port 8400 of the cloud and did not connect",
         "de": "Jarvis via the Cloud (nur Pro): Die neue Einstellung „Allow Jarvis Access“ wählt die Jarvis-Instanz aus und der Adapter leitet sie an seinen Socket auf dem Computer weiter. Eine Cloud ohne Jarvis nutzt es nicht. Vorher versuchte Jarvis in der Cloud Port 8400 zu erreichen und kam nicht",
@@ -106,19 +119,6 @@
         "pl": "Poprawiono ładowanie zmaterializowanych konfiguracji na iOBroker.pro",
         "uk": "Виправлено завантаження матеріалізованих конфігурацій на Iobroker.pro",
         "zh-cn": "更正了在 iobroker.pro 上加载实体化配置的问题"
-      },
-      "6.2.8": {
-        "en": "The states `alive` and `onScreen` of an app device are corrected to type boolean if an earlier version created them as string, so values written to them are no longer refused",
-        "de": "Die Zustände `alive` und `onScreen` einer App wurden auf Boolean korrigiert, wenn sie früher als String erzeugt wurden, sodass Werte nicht mehr abgewiesen werden",
-        "ru": "Состояния `alive` и `OnScreen` устройства приложения исправлены и теперь имеют тип boolean, если в более ранней версии они были созданы в виде строки, поэтому записанные в них значения больше не отклоняются",
-        "pt": "Se uma versão anterior os criou como string, os estados `alive` e `onScreen` de um app são corrigidos para que os valores gravados neles não sejam mais recusados",
-        "nl": "De statussen `alive` en `OnScreen` van een app-apparaat worden gecorrigeerd om boolean te typen als ze in een eerdere versie als tekenreeks zijn aangemaakt, zodat waarden die naar hen worden geschreven niet langer worden geweigerd",
-        "fr": "Les états « alive » et « OnScreen » d'une application sont corrigés en booléen si une version précédente les créait sous forme de chaîne. Les valeurs qui y sont écrites ne sont plus refusées",
-        "it": "Gli stati «alive» e «onScreen» di un'app sono di tipo booleano se una versione precedente li creava come stringa, quindi i valori non vengono più rifiutati",
-        "es": "Los estados «vivo» y «en pantalla» de un dispositivo de aplicación se corrigen para que sean booleanos si una versión anterior los creó como cadena, de modo que los valores que se les escriben ya no se rechazan",
-        "pl": "Stany „live” i „OnScreen” urządzenia aplikacji są korygowane do typu boolean, jeśli wcześniejsza wersja utworzyła je jako ciąg znaków, więc wartości zapisane do nich nie są już odrzucane",
-        "uk": "Стани `live` і `onScreen` пристрою додатка виправляються на тип булевого, якщо попередня версія створила їх як рядок, тому значення, записані на них, більше не відхиляються",
-        "zh-cn": "如果早期版本将应用设备的 “活着” 和 “onScreen” 状态创建为字符串，则将它们更正为布尔类型，因此写入它们的值不再被拒绝"
       }
     },
     "authors": [

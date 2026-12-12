@@ -128,7 +128,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 7.1.1 (2026-12-12)
 * (@GermanBluefox) 7.1.0 was not published: its tests could not set up js-controller 8, which has no install script any more. The tests use @iobroker/testing 6.3.4 now, which does it
 
 ### 7.1.0 (2026-12-12)
@@ -146,12 +146,6 @@ Now they could be found in `cloud.X.devices.NAME`:
 
 ### 6.3.0 (2026-11-09)
 * (@GermanBluefox) Commands from the cloud run as the "access as" user of the web instance and no longer always as admin. If this user is restricted, the pages of web and admin only have its rights via cloud
-
-### 6.2.11 (2026-10-16)
-* (@GermanBluefox) The adapter is stopped with `terminate()` only, `process.exit()` is no longer used (compact mode)
-* (@GermanBluefox) Added the missing translations and the Ukrainian words for the blockly block
-* (@GermanBluefox) Corrected the responsive sizes of the settings dialog
-* (@GermanBluefox) Removed the unused dependency `cookie-parser`
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
