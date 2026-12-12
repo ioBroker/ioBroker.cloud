@@ -128,6 +128,9 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) 7.1.0 was not published: its tests could not set up js-controller 8, which has no install script any more. The tests use @iobroker/testing 6.3.4 now, which does it
+
 ### 7.1.0 (2026-12-12)
 * (@GermanBluefox) jarvis via the cloud (only pro): the new setting "Allow jarvis access" chooses the jarvis instance, and the adapter passes the messages of jarvis in the cloud to its socket on this machine. A cloud without jarvis does not use it. Before, jarvis in the cloud tried to reach port 8400 of the cloud and did not connect
 
