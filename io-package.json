@@ -139,6 +139,9 @@
     "extIcon": "https://raw.githubusercontent.com/ioBroker/ioBroker.cloud/master/admin/cloud.png",
     "type": "communication",
     "messagebox": true,
+    "supportedMessages": {
+      "health": true
+    },
     "stopBeforeUpdate": true,
     "dependencies": [
       {

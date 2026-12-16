@@ -41,6 +41,7 @@ const adapter_core_1 = require("@iobroker/adapter-core"); // Get common this uti
 const socketCloud_1 = __importDefault(require("./lib/socketCloud"));
 const sshTunnel_1 = require("./lib/sshTunnel");
 const appKey_1 = require("./lib/appKey");
+const health_1 = require("./lib/health");
 const cloudSocket_1 = require("./lib/cloudSocket");
 const axios_1 = __importDefault(require("axios"));
 const ws_1 = __importDefault(require("ws"));
@@ -63,6 +64,8 @@ const ALIVE_EXPIRE = 40 * 60;
 const ON_SCREEN_EXPIRE = 120;
 /** The name `alive` carried while it only ever meant "the app is on screen". */
 const OUTDATED_ALIVE_NAME = 'If app is running and connected';
+/** The start of the error when the server rejects user name or password (401) */
+const LOGIN_REJECTED = 'Invalid user name or password or server';
 class CloudAdapter extends adapter_core_1.Adapter {
     redirectRunning = false; // is redirect in progress?
     socket = null;
@@ -94,6 +97,10 @@ class CloudAdapter extends adapter_core_1.Adapter {
     login = '';
     password = '';
     unsubscribeCredentials = null;
+    /** The server rejected user name or password: the adapter does not connect. Reported to the system health of admin */
+    loginRejected = false;
+    /** main() is done with the settings and connects: from now on the instances it forwards to are checked for admin */
+    connecting = false;
     timeouts = {
         terminate: null,
         onCloudWait: null,
@@ -728,11 +735,40 @@ class CloudAdapter extends adapter_core_1.Adapter {
                     }
                     break;
                 }
+                case 'getHealth':
+                    // the system health of admin: from the settings and the instance objects, without asking the cloud
+                    if (obj.callback) {
+                        this.sendTo(obj.from, obj.command, await this.getHealthFindings(), obj.callback);
+                    }
+                    break;
                 default:
                     this.log.warn(`Unknown command_: ${obj.command}`);
                     break;
             }
         }
+    }
+    /** What cloud reports to the system health of admin, see lib/health.ts */
+    async getHealthFindings() {
+        const targets = [];
+        if (this.connecting) {
+            const selected = [
+                ['web', this.config.instance],
+                ['admin', this.config.allowAdmin],
+                ['lovelace', this.config.lovelace],
+            ];
+            for (const [name, instance] of selected) {
+                const obj = instance
+                    ? (await this.getForeignObjectAsync(instance).catch(() => null))
+                    : null;
+                targets.push({ name, instance, obj: obj || null });
+            }
+        }
+        return (0, health_1.healthFindings)({
+            loginRejected: this.loginRejected,
+            server: this.config.server,
+            host: this.host || '',
+            targets,
+        });
     }
     getConnectionString(obj, name) {
         let conn = null;
@@ -2283,7 +2319,7 @@ ${afterList.join('\n')}`);
                 }, this.nextAppKeyRetry(url, error));
             }
             else if (error.response?.status === 401) {
-                return cb(`Invalid user name or password or server (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`);
+                return cb(`${LOGIN_REJECTED} (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`);
             }
             else if (error.response?.data) {
                 const body = error.response.data;
@@ -2347,7 +2383,7 @@ ${afterList.join('\n')}`);
                 }, this.nextAppKeyRetry(url, error));
             }
             else if (error.response && error.response.status === 401) {
-                return cb(`Invalid user name or password or server (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`);
+                return cb(`${LOGIN_REJECTED} (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`);
             }
             else if (error.response && error.response.data) {
                 const body = error.response.data;
@@ -2431,7 +2467,9 @@ ${afterList.join('\n')}`);
             }
             catch (error) {
                 // an answer that waiting does not change (wrong login): the settings have to be fixed
-                this.log.error(`${error instanceof Error ? error.message : String(error)}. Not connecting to the cloud`);
+                const message = error instanceof Error ? error.message : String(error);
+                this.loginRejected = message.startsWith(LOGIN_REJECTED);
+                this.log.error(`${message}. Not connecting to the cloud`);
                 return;
             }
         }
@@ -2549,6 +2587,7 @@ ${afterList.join('\n')}`);
         if (!this.uuid) {
             throw new Error('No UUID found');
         }
+        this.connecting = true;
         this.startConnect(true);
     }
 }
