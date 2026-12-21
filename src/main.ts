@@ -2,6 +2,7 @@ import { Adapter, type AdapterOptions, Credentials } from '@iobroker/adapter-cor
 import SocketCloud from './lib/socketCloud';
 import { CloudSshTunnel } from './lib/sshTunnel';
 import { APP_KEY_TIMEOUT, appKeyRetryDelay, failureReason, isTemporaryError } from './lib/appKey';
+import { healthFindings, type CloudTarget, type HealthFinding } from './lib/health';
 import {
     type CloudSocket,
     createCloudSocket,
@@ -46,6 +47,8 @@ const ON_SCREEN_EXPIRE = 120;
 
 /** The name `alive` carried while it only ever meant "the app is on screen". */
 const OUTDATED_ALIVE_NAME = 'If app is running and connected';
+/** The start of the error when the server rejects user name or password (401) */
+const LOGIN_REJECTED = 'Invalid user name or password or server';
 
 /** The report one of the "Test ..." buttons in the settings answers with */
 interface CheckReport {
@@ -87,6 +90,10 @@ export class CloudAdapter extends Adapter {
     private login: string = '';
     private password: string = '';
     private unsubscribeCredentials: (() => Promise<void>) | null = null;
+    /** The server rejected user name or password: the adapter does not connect. Reported to the system health of admin */
+    private loginRejected = false;
+    /** main() is done with the settings and connects: from now on the instances it forwards to are checked for admin */
+    private connecting = false;
 
     private timeouts: {
         terminate: NodeJS.Timeout | null;
@@ -817,11 +824,45 @@ export class CloudAdapter extends Adapter {
                     break;
                 }
 
+                case 'getHealth':
+                    // the system health of admin: from the settings and the instance objects, without asking the cloud
+                    if (obj.callback) {
+                        this.sendTo(obj.from, obj.command, await this.getHealthFindings(), obj.callback);
+                    }
+                    break;
+
                 default:
                     this.log.warn(`Unknown command_: ${obj.command}`);
                     break;
             }
         }
+    }
+
+    /** What cloud reports to the system health of admin, see lib/health.ts */
+    private async getHealthFindings(): Promise<HealthFinding[]> {
+        const targets: CloudTarget[] = [];
+        if (this.connecting) {
+            const selected: [CloudTarget['name'], string | false][] = [
+                ['web', this.config.instance],
+                ['admin', this.config.allowAdmin],
+                ['lovelace', this.config.lovelace],
+            ];
+            for (const [name, instance] of selected) {
+                const obj = instance
+                    ? ((await this.getForeignObjectAsync(instance).catch(() => null)) as
+                          | ioBroker.InstanceObject
+                          | null
+                          | undefined)
+                    : null;
+                targets.push({ name, instance, obj: obj || null });
+            }
+        }
+        return healthFindings({
+            loginRejected: this.loginRejected,
+            server: this.config.server,
+            host: this.host || '',
+            targets,
+        });
     }
 
     getConnectionString(
@@ -2680,7 +2721,7 @@ ${afterList.join('\n')}`,
                     );
                 } else if (error.response?.status === 401) {
                     return cb(
-                        `Invalid user name or password or server (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`,
+                        `${LOGIN_REJECTED} (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`,
                     );
                 } else if (error.response?.data) {
                     const body = error.response.data;
@@ -2760,7 +2801,7 @@ ${afterList.join('\n')}`,
                     );
                 } else if (error.response && error.response.status === 401) {
                     return cb(
-                        `Invalid user name or password or server (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`,
+                        `${LOGIN_REJECTED} (may be it is ${this.config.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'})`,
                     );
                 } else if (error.response && error.response.data) {
                     const body = error.response.data;
@@ -2867,9 +2908,9 @@ ${afterList.join('\n')}`,
                 this.apikey = await this.readAppKeyFromCloud();
             } catch (error) {
                 // an answer that waiting does not change (wrong login): the settings have to be fixed
-                this.log.error(
-                    `${error instanceof Error ? error.message : String(error)}. Not connecting to the cloud`,
-                );
+                const message = error instanceof Error ? error.message : String(error);
+                this.loginRejected = message.startsWith(LOGIN_REJECTED);
+                this.log.error(`${message}. Not connecting to the cloud`);
                 return;
             }
         } else {
@@ -2991,6 +3032,7 @@ ${afterList.join('\n')}`,
             throw new Error('No UUID found');
         }
 
+        this.connecting = true;
         this.startConnect(true);
     }
 }
