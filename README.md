@@ -128,6 +128,9 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and host commands that do more than read information need the permission to execute commands
+
 ### 7.1.1 (2026-12-12)
 * (@GermanBluefox) 7.1.0 was not published: its tests could not set up js-controller 8, which has no install script any more. The tests use @iobroker/testing 6.3.4 now, which does it
 
