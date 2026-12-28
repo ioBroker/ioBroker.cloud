@@ -1,6 +1,6 @@
 {
   "name": "iobroker.cloud",
-  "version": "7.1.1",
+  "version": "7.2.0",
   "description": "This adapter allows to communicate different web applications with ioBroker.",
   "author": {
     "name": "bluefox",

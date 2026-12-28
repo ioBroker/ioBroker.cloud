@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "cloud",
-    "version": "7.1.1",
+    "version": "7.2.0",
     "titleLang": {
       "en": "Cloud connection",
       "de": "Cloud-Verbindung",
@@ -29,6 +29,19 @@
       "zh-cn": "连接你的ioBroker服务器的ioBroker云"
     },
     "news": {
+      "7.2.0": {
+        "en": "Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and host commands that do more than read information need the permission to execute commands\nUpdated packages",
+        "de": "`@iobroker/socket-classes` auf 2.14.3 aktualisiert: Die Repositories von js-controller 8 werden gelesen, und Host-Befehle, die mehr tun als Informationen zu lesen, brauchen das Recht zum Ausführen von Befehlen\nPakete aktualisiert",
+        "ru": "`@iobroker/socket-classes` обновлён до 2.14.3: читаются репозитории js-controller 8, а команды хоста, которые не только читают информацию, требуют права на выполнение команд\nОбновлены пакеты",
+        "pt": "`@iobroker/socket-classes` atualizado para 2.14.3: lê os repositórios do js-controller 8, e os comandos do host que fazem mais do que ler informações precisam da permissão para executar comandos\nPacotes atualizados",
+        "nl": "`@iobroker/socket-classes` bijgewerkt naar 2.14.3: leest de repositories van js-controller 8, en hostopdrachten die meer doen dan informatie lezen, hebben het recht nodig om opdrachten uit te voeren\nPakketten bijgewerkt",
+        "fr": "`@iobroker/socket-classes` mis à jour vers 2.14.3 : les dépôts de js-controller 8 sont lus, et les commandes de l'hôte qui font plus que lire des informations nécessitent le droit d'exécuter des commandes\nPaquets mis à jour",
+        "it": "`@iobroker/socket-classes` aggiornato a 2.14.3: legge i repository di js-controller 8, e i comandi dell'host che non si limitano a leggere informazioni richiedono il permesso di eseguire comandi\nPacchetti aggiornati",
+        "es": "`@iobroker/socket-classes` actualizado a 2.14.3: lee los repositorios de js-controller 8, y los comandos del host que hacen más que leer información necesitan el permiso para ejecutar comandos\nPaquetes actualizados",
+        "pl": "Zaktualizowano `@iobroker/socket-classes` do 2.14.3: odczytuje repozytoria js-controller 8, a polecenia hosta, które nie tylko odczytują informacje, wymagają uprawnienia do wykonywania poleceń\nZaktualizowano pakiety",
+        "uk": "`@iobroker/socket-classes` оновлено до 2.14.3: читаються репозиторії js-controller 8, а команди хоста, які не лише читають інформацію, потребують права на виконання команд\nОновлено пакети",
+        "zh-cn": "`@iobroker/socket-classes` 更新到 2.14.3：可读取 js-controller 8 的软件源；不仅仅读取信息的主机命令需要执行命令的权限\n更新了软件包"
+      },
       "7.1.1": {
         "en": "7.1.0 was not published: its tests could not set up js-controller 8, which has no install script any more. The tests use @iobroker/testing 6.3.4 now, which does it",
         "de": "7.1.0 wurde nicht veröffentlicht: JS-Controller 8 ohne Installationsskript konnte nicht installiert werden. Die Tests nutzen jetzt @iobroker /testing 6.3.4, was",
@@ -106,19 +119,6 @@
         "pl": "Adapter jest zatrzymywany tylko za pomocą „()”, „process.exit ()” nie jest już używany (tryb kompaktowy)\nDodano brakujące tłumaczenia i ukraińskie słowa dla bloku blokowego\nPoprawiono responsywne rozmiary okna dialogowego ustawień\nUsunięto nieużywaną zależność `cookie-parser`",
         "uk": "Адаптер зупиняється лише за допомогою `terminate () `, `process.exit ()` більше не використовується (компактний режим)\nДодано відсутні переклади та українські слова для блоку блоклі\nВиправлено відповідні розміри діалогового вікна налаштувань\nВилучено невикористану залежність `cookie-parser`",
         "zh-cn": "仅使用 `terminate () `停止适配器，不再使用 `process.exit () `（紧凑模式）\n为区块添加了缺失的翻译和乌克兰语单词\n更正了设置对话框的响应大小\n移除了未使用的依赖项 “cookie-parser”"
-      },
-      "6.2.10": {
-        "en": "Corrected the loading of materialized configurations on ioBroker.pro",
-        "de": "Das Laden materieller Konfigurationen auf ioBroker.Pro wurde korrigiert",
-        "ru": "Исправлена загрузка материализованных конфигураций на IOBroker.pro",
-        "pt": "Corrigiu a carga de configurações reais no IObroker.pro",
-        "nl": "Het laden van gematerialiseerde configuraties op IOBroker.pro is gecorrigeerd",
-        "fr": "Correction du chargement des configurations matérialisées sur IObroker.pro",
-        "it": "Corretto il caricamento delle configurazioni su IObroker.pro",
-        "es": "Se corrigió la carga de configuraciones concretas en IOBroker.pro",
-        "pl": "Poprawiono ładowanie zmaterializowanych konfiguracji na iOBroker.pro",
-        "uk": "Виправлено завантаження матеріалізованих конфігурацій на Iobroker.pro",
-        "zh-cn": "更正了在 iobroker.pro 上加载实体化配置的问题"
       }
     },
     "authors": [
