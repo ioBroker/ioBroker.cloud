@@ -2792,6 +2792,9 @@ ${afterList.join('\n')}`,
     }
 
     async main(): Promise<void> {
+        // On the slave of a redundant pair everything is loaded, but only the master connects to the cloud
+        await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
+
         this.config.pingTimeout = parseInt(this.config.pingTimeout as any as string, 10) || 5000;
         if (this.config.pingTimeout < 3000) {
             this.config.pingTimeout = 3000;

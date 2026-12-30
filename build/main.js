@@ -2370,6 +2370,8 @@ ${afterList.join('\n')}`);
         return new Promise((resolve, reject) => this._readAppKeyFromCloud(undefined, undefined, undefined, (err, key) => err ? reject(new Error(err)) : resolve(key)));
     }
     async main() {
+        // On the slave of a redundant pair everything is loaded, but only the master connects to the cloud
+        await this.redundancy?.whenActive?.();
         this.config.pingTimeout = parseInt(this.config.pingTimeout, 10) || 5000;
         if (this.config.pingTimeout < 3000) {
             this.config.pingTimeout = 3000;
