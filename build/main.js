@@ -38,6 +38,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CloudAdapter = void 0;
 const adapter_core_1 = require("@iobroker/adapter-core"); // Get common this utils
+const adminFiles_1 = require("./lib/adminFiles");
 const socketCloud_1 = __importDefault(require("./lib/socketCloud"));
 const sshTunnel_1 = require("./lib/sshTunnel");
 const appKey_1 = require("./lib/appKey");
@@ -85,14 +86,17 @@ class CloudAdapter extends adapter_core_1.Adapter {
     waiting = false;
     apikey = '';
     server = 'http://localhost:8082';
-    adminServer = 'http://localhost:8081';
-    lovelaceServer = 'http://localhost:8091';
+    /** Only what is selected in the settings can be reached via the cloud: null without an instance */
+    adminServer = null;
+    lovelaceServer = null;
     /** The socket of the jarvis instance, e.g. `ws://127.0.0.1:8400`; null without one */
     jarvisServer = null;
     webSupportsConfig = false;
     /** The `defaultUser` of the instances the cloud forwards to */
     instanceUsers = {};
     checkedNames = new Set();
+    /** Kinds of instances that are not selected in the settings, but were requested by the cloud: it is logged once */
+    notSelected = new Set();
     objCache = {};
     login = '';
     password = '';
@@ -1425,7 +1429,10 @@ class CloudAdapter extends adapter_core_1.Adapter {
     }
     answerWithReason(instance, name, cb) {
         if (!instance) {
-            this.log.error(`${name} instance not defined. Please specify the lovelace instance in settings`);
+            // admin and lovelace are optional, and a page can request a lot of their files at once
+            const level = name === 'web' ? 'error' : this.notSelected.has(name) ? 'debug' : 'info';
+            this.notSelected.add(name);
+            this.log[level](`The cloud requested ${name}, but no ${name} instance is selected in the settings of the adapter`);
         }
         else {
             void this.getForeignObjectAsync(instance)
@@ -1822,6 +1829,18 @@ class CloudAdapter extends adapter_core_1.Adapter {
 ${list.join('\n')}
 ${afterList.join('\n')}`);
     }
+    /**
+     * Log a failed request to a local server. Only the status is logged and never the body, as it can be a whole HTML page
+     *
+     * @param name which server was asked
+     * @param url the requested URL
+     * @param error what axios rejected with
+     */
+    logRequestError(name, url, error) {
+        const reason = error.response ? error.response.status : error.code || error.message;
+        // a missing page is a normal answer and not a problem of the adapter
+        this.log[reason === 404 ? 'debug' : 'error'](`Cannot request ${name} pages "${url}": ${reason}`);
+    }
     async connect() {
         if (this.waiting) {
             return;
@@ -1862,9 +1881,8 @@ ${afterList.join('\n')}`);
             rejectUnauthorized: !this.config.allowSelfSignedCertificate,
             timeout: parseInt(this.config.connectionTimeout, 10) || 10000,
         });
-        if (this.server || this.lovelaceServer || this.adminServer || this.jarvisServer) {
-            this.initConnect();
-        }
+        // also without any usable instance: the services (IFTTT, custom, ...) do not need one
+        this.initConnect();
         this.socket.on('connect_error', (error) => {
             this.log.error(`Error while connecting to cloud: ${error}`);
         });
@@ -1892,12 +1910,11 @@ ${afterList.join('\n')}`);
                     })
                         .then(response => cb(null, response.status, response.headers, JSON.stringify(response.data)))
                         .catch(error => {
+                        this.logRequestError('lovelace', this.lovelaceServer + url, error);
                         if (error.response) {
-                            this.log.error(`Cannot request lovelace pages "${url}": ${error.response.data || error.response.status}`);
                             cb(error.response.data || error.response.status, error.response.status || 501, error.response.headers, JSON.stringify(error.response.data));
                         }
                         else {
-                            this.log.error(`Cannot request lovelace pages "${url}": ${error.code}`);
                             cb(error.code, 501, {}, JSON.stringify({ error: 'unexpected error' }));
                         }
                     });
@@ -1921,12 +1938,11 @@ ${afterList.join('\n')}`);
                     })
                         .then(response => cb(null, response.status, response.headers, JSON.stringify(response.data)))
                         .catch(error => {
+                        this.logRequestError('web', this.server + url, error);
                         if (error.response) {
-                            this.log.error(`Cannot request web pages "${this.server}${url}": ${error.response.data || error.response.status}`);
                             cb(error.response.data || error.response.status, error.response.status || 501, error.response.headers, JSON.stringify(error.response.data));
                         }
                         else {
-                            this.log.error(`Cannot request web pages "${this.server}${url}": ${error.code}`);
                             cb(error.code, 501, {}, JSON.stringify({ error: 'unexpected error' }));
                         }
                     });
@@ -1938,9 +1954,6 @@ ${afterList.join('\n')}`);
                 if (url.match(/^\/admin\//)) {
                     if (this.adminServer && this.config.allowAdmin) {
                         url = url.substring(6);
-                        if (url.includes('loginBackgroundImage')) {
-                            console.log('AAA');
-                        }
                         if (url === '/@@loginBackgroundImage@@') {
                             url = '/files/admin.0/login-bg.png';
                         }
@@ -1952,12 +1965,11 @@ ${afterList.join('\n')}`);
                         })
                             .then(response => cb(null, response.status, response.headers, response.data))
                             .catch(error => {
+                            this.logRequestError('admin', this.adminServer + url, error);
                             if (error.response) {
-                                this.log.error(`Cannot request admin pages: ${error.response.data || error.response.status}`);
                                 cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                             }
                             else {
-                                this.log.error('Cannot request admin pages: no response');
                                 cb('no response', 501, {}, 'no response from admin');
                             }
                         });
@@ -1967,18 +1979,7 @@ ${afterList.join('\n')}`);
                         cb('Enable admin in cloud settings. And only pro.', 404, {}, 'Enable admin in cloud settings. And only pro.');
                     }
                 }
-                else if (url.startsWith('/adapter/') ||
-                    // legacy (materialize) adapter settings load these files from admin via ../../js/ and ../../css/
-                    url.startsWith('/js/') ||
-                    url.startsWith('/css/') ||
-                    // Material Icons font, referenced by admin's css/adapter.css as ../lib/fonts/material.woff2
-                    url.startsWith('/lib/fonts/') ||
-                    // web adapter has an older materialize.css without the Material Icons font-face
-                    url.startsWith('/lib/css/materialize.css') ||
-                    url.startsWith('/lib/js/jquery.ui.touch-punch') ||
-                    url.startsWith('/lib/js/ace-') ||
-                    url.startsWith('/lib/js/cron') ||
-                    url.startsWith('/lib/js/jqGrid')) {
+                else if ((0, adminFiles_1.isAdminFile)(url, !!this.adminServer && !!this.config.allowAdmin)) {
                     // if admin
                     if (this.adminServer && this.config.allowAdmin) {
                         axios_1.default
@@ -1989,12 +1990,11 @@ ${afterList.join('\n')}`);
                         })
                             .then(response => cb(null, response.status, response.headers, response.data))
                             .catch(error => {
+                            this.logRequestError('admin', this.adminServer + url, error);
                             if (error.response) {
-                                this.log.error(`Cannot request admin pages: ${error.response.data || error.response.status}`);
                                 cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                             }
                             else {
-                                this.log.error('Cannot request admin pages: no response');
                                 cb('no response', 501, {}, 'no response from admin');
                             }
                         });
@@ -2016,12 +2016,11 @@ ${afterList.join('\n')}`);
                         })
                             .then(response => cb(null, response.status, response.headers, response.data))
                             .catch(error => {
+                            this.logRequestError('lovelace', this.lovelaceServer + url, error);
                             if (error.response) {
-                                this.log.error(`Cannot request lovelace pages "${this.lovelaceServer + url}": ${error.response.data || error.response.status}`);
                                 cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                             }
                             else {
-                                this.log.error(`Cannot request lovelace pages "${this.lovelaceServer + url}": no response`);
                                 cb('no response', 501, {}, 'no response from lovelace');
                             }
                         });
@@ -2049,10 +2048,8 @@ ${afterList.join('\n')}`);
                                 ),
                             )
                             .catch(error => {
+                                this.logRequestError('web', this.server + url, error);
                                 if (error.response) {
-                                    this.log.error(
-                                        `Cannot request web pages "${this.server + url}": ${error.response.data || error.response.status}`,
-                                    );
                                     cb(
                                         error.code,
                                         error.response.status || 501,
@@ -2060,7 +2057,6 @@ ${afterList.join('\n')}`);
                                         error.response.data,
                                     );
                                 } else {
-                                    this.log.error(`Cannot request web pages"${this.server + url}": no response`);
                                     cb('no response', 501, {}, 'no response from web');
                                 }
                             });
@@ -2082,12 +2078,11 @@ ${afterList.join('\n')}`);
                         cb(null, response.status, response.headers, response.data);
                     })
                         .catch(error => {
+                        this.logRequestError('web', this.server + url, error);
                         if (error.response) {
-                            this.log.error(`Cannot request web pages "${this.server + url}": ${error.response.data || error.response.status}`);
                             cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                         }
                         else {
-                            this.log.error(`Cannot request web pages"${this.server + url}": no response`);
                             cb('no response', 501, {}, 'no response from web');
                         }
                     });
@@ -2102,7 +2097,7 @@ ${afterList.join('\n')}`);
                 cb('Admin or Web are inactive.', 404, {}, 'Admin or Web are inactive.');
             }
         });
-        this.socket.on('ifttt', this.processIfttt);
+        this.socket.on('ifttt', (data) => void this.processIfttt(data).catch(e => this.log.error(`Cannot process the data of IFTTT: ${e}`)));
         this.socket.on('iftttError', (error) => this.log.error(`Error from IFTTT: ${JSON.stringify(error)}`));
         this.socket.on('cloudError', (error) => this.log.error(`Cloud says: ${error}`));
         this.socket.on('service', async (data, callback) => {
@@ -2214,6 +2209,13 @@ ${afterList.join('\n')}`);
                     }
                     else if (isCustom) {
                         const obj = await this.getObjectAsync(`services.custom_${data.name}`);
+                        if (obj?.common?.write === false) {
+                            // The value comes without ack, so js-controller warned about every write to a
+                            // read-only state
+                            await this.extendObjectAsync(`services.custom_${data.name}`, {
+                                common: { write: true },
+                            }).catch(e => this.log.warn(`Cannot update "services.custom_${data.name}": ${e}`));
+                        }
                         if (!obj) {
                             try {
                                 await this.setObjectAsync(`services.custom_${data.name}`, {
@@ -2221,7 +2223,7 @@ ${afterList.join('\n')}`);
                                     type: 'state',
                                     common: {
                                         name: `Service for ${data.name}`,
-                                        write: false,
+                                        write: true,
                                         read: true,
                                         type: 'mixed',
                                         role: 'value',

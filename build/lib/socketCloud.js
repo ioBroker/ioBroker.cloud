@@ -239,7 +239,8 @@ class SocketCloud extends socket_classes_1.SocketAdmin {
                 options.user = socket._acl.user;
                 this.adapter.log.warn('writeFile deprecated. Please use writeFile64');
                 // const buffer = Buffer.from(data64, 'base64');
-                this.adapter.writeFile(_adapter, fileName, data, { user: socket._acl.user }, (err, ...args) => {
+                const user = socket._acl.user;
+                this.adapter.writeFile(_adapter, fileName, data, { user }, (err, ...args) => {
                     if (typeof callback !== 'function') {
                         return;
                     }

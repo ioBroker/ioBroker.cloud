@@ -293,7 +293,8 @@ export default class SocketCloud extends SocketAdmin {
 
                 this.adapter.log.warn('writeFile deprecated. Please use writeFile64');
                 // const buffer = Buffer.from(data64, 'base64');
-                this.adapter.writeFile(_adapter, fileName, data, { user: socket._acl!.user }, (err, ...args) => {
+                const user = socket._acl!.user as ioBroker.ObjectIDs.User;
+                this.adapter.writeFile(_adapter, fileName, data, { user }, (err, ...args) => {
                     if (typeof callback !== 'function') {
                         return;
                     }

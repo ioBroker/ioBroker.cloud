@@ -1,4 +1,5 @@
 import { Adapter, type AdapterOptions, Credentials } from '@iobroker/adapter-core'; // Get common this utils
+import { isAdminFile } from './lib/adminFiles';
 import SocketCloud from './lib/socketCloud';
 import { CloudSshTunnel } from './lib/sshTunnel';
 import { APP_KEY_TIMEOUT, appKeyRetryDelay, failureReason, isTemporaryError } from './lib/appKey';
@@ -50,6 +51,13 @@ const OUTDATED_ALIVE_NAME = 'If app is running and connected';
 /** The start of the error when the server rejects user name or password (401) */
 const LOGIN_REJECTED = 'Invalid user name or password or server';
 
+/** What axios rejects with, as far as it is logged */
+interface RequestError {
+    response?: { status: number };
+    code?: string;
+    message?: string;
+}
+
 /** The report one of the "Test ..." buttons in the settings answers with */
 interface CheckReport {
     add: (level: 'OK' | 'INFO' | 'WARN' | 'FAIL', text: string, hint?: string) => void;
@@ -78,14 +86,17 @@ export class CloudAdapter extends Adapter {
     private waiting = false;
     private apikey = '';
     private server: string | null = 'http://localhost:8082';
-    private adminServer: string | null = 'http://localhost:8081';
-    private lovelaceServer: string | null = 'http://localhost:8091';
+    /** Only what is selected in the settings can be reached via the cloud: null without an instance */
+    private adminServer: string | null = null;
+    private lovelaceServer: string | null = null;
     /** The socket of the jarvis instance, e.g. `ws://127.0.0.1:8400`; null without one */
     private jarvisServer: string | null = null;
     private webSupportsConfig = false;
     /** The `defaultUser` of the instances the cloud forwards to */
     private readonly instanceUsers: { web?: string; admin?: string; lovelace?: string } = {};
     private checkedNames: Set<string> = new Set();
+    /** Kinds of instances that are not selected in the settings, but were requested by the cloud: it is logged once */
+    private readonly notSelected: Set<'lovelace' | 'web' | 'admin'> = new Set();
     private objCache: Record<string, ioBroker.Object | false> = {};
     private login: string = '';
     private password: string = '';
@@ -1655,7 +1666,12 @@ export class CloudAdapter extends Adapter {
         cb?: (error: null | string, status: number, headers: Record<string, string>, body: string) => void,
     ): void {
         if (!instance) {
-            this.log.error(`${name} instance not defined. Please specify the lovelace instance in settings`);
+            // admin and lovelace are optional, and a page can request a lot of their files at once
+            const level = name === 'web' ? 'error' : this.notSelected.has(name) ? 'debug' : 'info';
+            this.notSelected.add(name);
+            this.log[level](
+                `The cloud requested ${name}, but no ${name} instance is selected in the settings of the adapter`,
+            );
         } else {
             void this.getForeignObjectAsync(instance)
                 .catch(() => null)
@@ -2106,11 +2122,7 @@ ${afterList.join('\n')}`,
      * @param url the requested URL
      * @param error what axios rejected with
      */
-    private logRequestError(
-        name: 'web' | 'admin' | 'lovelace',
-        url: string,
-        error: { response?: { status: number }; code?: string; message?: string },
-    ): void {
+    private logRequestError(name: 'web' | 'admin' | 'lovelace', url: string, error: RequestError): void {
         const reason = error.response ? error.response.status : error.code || error.message;
         // a missing page is a normal answer and not a problem of the adapter
         this.log[reason === 404 ? 'debug' : 'error'](`Cannot request ${name} pages "${url}": ${reason}`);
@@ -2163,9 +2175,8 @@ ${afterList.join('\n')}`,
             timeout: parseInt(this.config.connectionTimeout as any as string, 10) || 10000,
         });
 
-        if (this.server || this.lovelaceServer || this.adminServer || this.jarvisServer) {
-            this.initConnect();
-        }
+        // also without any usable instance: the services (IFTTT, custom, ...) do not need one
+        this.initConnect();
 
         this.socket.on('connect_error', (error: string): void => {
             this.log.error(`Error while connecting to cloud: ${error}`);
@@ -2274,9 +2285,6 @@ ${afterList.join('\n')}`,
                     if (url.match(/^\/admin\//)) {
                         if (this.adminServer && this.config.allowAdmin) {
                             url = url.substring(6);
-                            if (url.includes('loginBackgroundImage')) {
-                                console.log('AAA');
-                            }
                             if (url === '/@@loginBackgroundImage@@') {
                                 url = '/files/admin.0/login-bg.png';
                             }
@@ -2318,20 +2326,7 @@ ${afterList.join('\n')}`,
                                 'Enable admin in cloud settings. And only pro.',
                             );
                         }
-                    } else if (
-                        url.startsWith('/adapter/') ||
-                        // legacy (materialize) adapter settings load these files from admin via ../../js/ and ../../css/
-                        url.startsWith('/js/') ||
-                        url.startsWith('/css/') ||
-                        // Material Icons font, referenced by admin's css/adapter.css as ../lib/fonts/material.woff2
-                        url.startsWith('/lib/fonts/') ||
-                        // web adapter has an older materialize.css without the Material Icons font-face
-                        url.startsWith('/lib/css/materialize.css') ||
-                        url.startsWith('/lib/js/jquery.ui.touch-punch') ||
-                        url.startsWith('/lib/js/ace-') ||
-                        url.startsWith('/lib/js/cron') ||
-                        url.startsWith('/lib/js/jqGrid')
-                    ) {
+                    } else if (isAdminFile(url, !!this.adminServer && !!this.config.allowAdmin)) {
                         // if admin
                         if (this.adminServer && this.config.allowAdmin) {
                             axios
@@ -2478,7 +2473,11 @@ ${afterList.join('\n')}`,
             },
         );
 
-        this.socket.on('ifttt', this.processIfttt);
+        this.socket.on(
+            'ifttt',
+            (data: Parameters<CloudAdapter['processIfttt']>[0]): void =>
+                void this.processIfttt(data).catch(e => this.log.error(`Cannot process the data of IFTTT: ${e}`)),
+        );
 
         this.socket.on('iftttError', (error: string): void =>
             this.log.error(`Error from IFTTT: ${JSON.stringify(error)}`),
@@ -2600,6 +2599,13 @@ ${afterList.join('\n')}`,
                             }
                         } else if (isCustom) {
                             const obj = await this.getObjectAsync(`services.custom_${data.name}`);
+                            if (obj?.common?.write === false) {
+                                // The value comes without ack, so js-controller warned about every write to a
+                                // read-only state
+                                await this.extendObjectAsync(`services.custom_${data.name}`, {
+                                    common: { write: true },
+                                }).catch(e => this.log.warn(`Cannot update "services.custom_${data.name}": ${e}`));
+                            }
                             if (!obj) {
                                 try {
                                     await this.setObjectAsync(`services.custom_${data.name}`, {
@@ -2607,7 +2613,7 @@ ${afterList.join('\n')}`,
                                         type: 'state',
                                         common: {
                                             name: `Service for ${data.name}`,
-                                            write: false,
+                                            write: true,
                                             read: true,
                                             type: 'mixed',
                                             role: 'value',
