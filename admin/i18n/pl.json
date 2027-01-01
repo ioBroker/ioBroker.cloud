@@ -18,7 +18,7 @@
     "Aura is not reachable": "Aura jest nieosiągalna",
     "Aura is reachable": "Aura jest osiągalna",
     "Authentication must be disabled. You can create second instance extra for cloud.": "Uwierzytelnianie musi być wyłączone. Możesz utworzyć dodatkową instancję dodatkową dla chmury.",
-    "Cancel": "Odwołaj",
+    "Cancel": "Anuluj",
     "Cannot add this object": "Nie można dodać tego obiektu, ponieważ nie jest obsługiwany.",
     "Checks whether aura can be opened via the cloud (served by the web instance at /aura/)": "Sprawdza, czy aura można otworzyć przez chmurę (serwowane przez instancję web pod /aura/)",
     "Checks whether the admin instance can be opened via the cloud": "Sprawdza, czy instancję admin można otworzyć przez chmurę",
