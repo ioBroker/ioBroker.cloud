@@ -130,6 +130,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 ## Changelog
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master is connected to the cloud
+* (GermanBluefox) HTML error pages of the web server are no longer written to the log, 404 is logged only on debug level (#584)
 
 ### 7.2.0 (2026-12-28)
 * (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and host commands that do more than read information need the permission to execute commands
