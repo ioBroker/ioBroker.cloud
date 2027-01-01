@@ -1786,6 +1786,18 @@ class CloudAdapter extends adapter_core_1.Adapter {
 ${list.join('\n')}
 ${afterList.join('\n')}`);
     }
+    /**
+     * Log a failed request to a local server. Only the status is logged and never the body, as it can be a whole HTML page
+     *
+     * @param name which server was asked
+     * @param url the requested URL
+     * @param error what axios rejected with
+     */
+    logRequestError(name, url, error) {
+        const reason = error.response ? error.response.status : error.code || error.message;
+        // a missing page is a normal answer and not a problem of the adapter
+        this.log[reason === 404 ? 'debug' : 'error'](`Cannot request ${name} pages "${url}": ${reason}`);
+    }
     async connect() {
         if (this.waiting) {
             return;
@@ -1856,12 +1868,11 @@ ${afterList.join('\n')}`);
                     })
                         .then(response => cb(null, response.status, response.headers, JSON.stringify(response.data)))
                         .catch(error => {
+                        this.logRequestError('lovelace', this.lovelaceServer + url, error);
                         if (error.response) {
-                            this.log.error(`Cannot request lovelace pages "${url}": ${error.response.data || error.response.status}`);
                             cb(error.response.data || error.response.status, error.response.status || 501, error.response.headers, JSON.stringify(error.response.data));
                         }
                         else {
-                            this.log.error(`Cannot request lovelace pages "${url}": ${error.code}`);
                             cb(error.code, 501, {}, JSON.stringify({ error: 'unexpected error' }));
                         }
                     });
@@ -1885,12 +1896,11 @@ ${afterList.join('\n')}`);
                     })
                         .then(response => cb(null, response.status, response.headers, JSON.stringify(response.data)))
                         .catch(error => {
+                        this.logRequestError('web', this.server + url, error);
                         if (error.response) {
-                            this.log.error(`Cannot request web pages "${this.server}${url}": ${error.response.data || error.response.status}`);
                             cb(error.response.data || error.response.status, error.response.status || 501, error.response.headers, JSON.stringify(error.response.data));
                         }
                         else {
-                            this.log.error(`Cannot request web pages "${this.server}${url}": ${error.code}`);
                             cb(error.code, 501, {}, JSON.stringify({ error: 'unexpected error' }));
                         }
                     });
@@ -1916,12 +1926,11 @@ ${afterList.join('\n')}`);
                         })
                             .then(response => cb(null, response.status, response.headers, response.data))
                             .catch(error => {
+                            this.logRequestError('admin', this.adminServer + url, error);
                             if (error.response) {
-                                this.log.error(`Cannot request admin pages: ${error.response.data || error.response.status}`);
                                 cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                             }
                             else {
-                                this.log.error('Cannot request admin pages: no response');
                                 cb('no response', 501, {}, 'no response from admin');
                             }
                         });
@@ -1953,12 +1962,11 @@ ${afterList.join('\n')}`);
                         })
                             .then(response => cb(null, response.status, response.headers, response.data))
                             .catch(error => {
+                            this.logRequestError('admin', this.adminServer + url, error);
                             if (error.response) {
-                                this.log.error(`Cannot request admin pages: ${error.response.data || error.response.status}`);
                                 cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                             }
                             else {
-                                this.log.error('Cannot request admin pages: no response');
                                 cb('no response', 501, {}, 'no response from admin');
                             }
                         });
@@ -1980,12 +1988,11 @@ ${afterList.join('\n')}`);
                         })
                             .then(response => cb(null, response.status, response.headers, response.data))
                             .catch(error => {
+                            this.logRequestError('lovelace', this.lovelaceServer + url, error);
                             if (error.response) {
-                                this.log.error(`Cannot request lovelace pages "${this.lovelaceServer + url}": ${error.response.data || error.response.status}`);
                                 cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                             }
                             else {
-                                this.log.error(`Cannot request lovelace pages "${this.lovelaceServer + url}": no response`);
                                 cb('no response', 501, {}, 'no response from lovelace');
                             }
                         });
@@ -2013,10 +2020,8 @@ ${afterList.join('\n')}`);
                                 ),
                             )
                             .catch(error => {
+                                this.logRequestError('web', this.server + url, error);
                                 if (error.response) {
-                                    this.log.error(
-                                        `Cannot request web pages "${this.server + url}": ${error.response.data || error.response.status}`,
-                                    );
                                     cb(
                                         error.code,
                                         error.response.status || 501,
@@ -2024,7 +2029,6 @@ ${afterList.join('\n')}`);
                                         error.response.data,
                                     );
                                 } else {
-                                    this.log.error(`Cannot request web pages"${this.server + url}": no response`);
                                     cb('no response', 501, {}, 'no response from web');
                                 }
                             });
@@ -2046,12 +2050,11 @@ ${afterList.join('\n')}`);
                         cb(null, response.status, response.headers, response.data);
                     })
                         .catch(error => {
+                        this.logRequestError('web', this.server + url, error);
                         if (error.response) {
-                            this.log.error(`Cannot request web pages "${this.server + url}": ${error.response.data || error.response.status}`);
                             cb(error.code, error.response.status || 501, error.response.headers, error.response.data);
                         }
                         else {
-                            this.log.error(`Cannot request web pages"${this.server + url}": no response`);
                             cb('no response', 501, {}, 'no response from web');
                         }
                     });

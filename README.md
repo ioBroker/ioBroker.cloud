@@ -129,6 +129,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (GermanBluefox) HTML error pages of the web server are no longer written to the log, 404 is logged only on debug level (#584)
 * (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master is connected to the cloud
 
 ### 7.2.0 (2026-12-28)
