@@ -130,11 +130,20 @@ Now they could be found in `cloud.X.devices.NAME`:
 ## Changelog
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master is connected to the cloud
-* (GermanBluefox) HTML error pages of the web server are no longer written to the log, 404 is logged only on debug level (#584)
+* (@GermanBluefox) Reports to the system health of admin 8.4: a rejected login and a web, admin or lovelace instance that the cloud cannot use
+* (@GermanBluefox) HTML error pages of the web server are no longer written to the log, 404 is logged only on debug level (#584)
+* (@GermanBluefox) If no instance of web, admin or lovelace is selected, the log says so. Nothing is requested from the default ports 8081 and 8091 anymore (#584)
+* (@GermanBluefox) The settings of adapters with an encrypted password are shown via the cloud too: `crypto-js` is loaded from admin (#473)
+* (@GermanBluefox) Fixed a crash when the cloud delivered an IFTTT event
+* (@GermanBluefox) The states of custom services are writable, so writing them produces no warning (#353)
+* (@GermanBluefox) Corrected translations, added the missing ones of the remote shell
+* (@GermanBluefox) The admin component uses React 19, MUI 9 and `@iobroker/gui-components` now
+* (@GermanBluefox) Updated packages (`@iobroker/adapter-core` 4.0)
+* (@GermanBluefox) Adapter requires node.js >= 22.22.2 now
+
 ### 7.2.0 (2026-12-28)
 * (@GermanBluefox) Updated `@iobroker/socket-classes` to 2.14.3: it reads the repositories of js-controller 8, and host commands that do more than read information need the permission to execute commands
 * (@GermanBluefox) Updated packages
-* (@GermanBluefox) Reports to the system health of admin 8.4: a rejected login and a web, admin or lovelace instance that the cloud cannot use
 
 ### 7.1.1 (2026-12-12)
 * (@GermanBluefox) 7.1.0 was not published: its tests could not set up js-controller 8, which has no install script any more. The tests use @iobroker/testing 6.3.4 now, which does it

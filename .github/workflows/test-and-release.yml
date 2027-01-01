@@ -51,7 +51,7 @@ jobs:
       - uses: ioBroker/testing-action-adapter@v1
         with:
           build: true
-          os: 'ubuntu-latest'
+          os: ${{ matrix.os }}
           install-command: 'npm run npm'
           node-version: ${{ matrix.node-version }}
 
