@@ -46,7 +46,7 @@
     "Host / IP / range / CIDR": "Host/IP/intervallo/CIDR",
     "IFTTT key": "Tasto IFTTT",
     "In this mode, the adapter will hide admin and vis editor": "In questa modalità, l'adattatore nasconderà l'amministratore e l'editor visivo",
-    "Instance": "Istanza",
+    "Instance": "Esempio",
     "Instance does not exists": "Istanza inesistente",
     "Instance is not active.": "Istanza è inattiva.",
     "Instance must run to deliver the data": "L'istanza deve essere in esecuzione per generare i dati",
