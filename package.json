@@ -13,14 +13,14 @@
     "web"
   ],
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/ioBroker/ioBroker.cloud"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.5.0",
+    "@iobroker/adapter-core": "^4.0.0",
     "@iobroker/socket-classes": "2.14.3",
     "axios": "^1.23.0",
     "socket.io-client": "^4.8.4",
@@ -33,7 +33,7 @@
     "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.6",
-    "@iobroker/types": "^7.2.5",
+    "@iobroker/types": "^8.0.5",
     "@iobroker/ws-server": "^4.7.0",
     "@tsconfig/node22": "^22.0.8",
     "@types/node": "^22.20.8",
@@ -68,8 +68,8 @@
     "release-minor": "release-script minor --yes",
     "release-major": "release-script major --yes",
     "translate": "translate-adapter -b admin/i18n/en.json -b src-blockly/i18n/en.json",
-    "update-packages": "npx -y npm-check-updates --upgrade && cd src-blockly && npx -y npm-check-updates --upgrade",
-    "npm": "npm i && cd src-blockly && npm i && cd ../src-admin && npm i --legacy-peer-deps",
+    "update-packages": "npx -y npm-check-updates --upgrade && cd src-admin && npx -y npm-check-updates --upgrade",
+    "npm": "npm i && cd src-admin && npm i",
     "build:admin": "node tasks-admin.mjs",
     "build:admin:copy": "node tasks-admin.mjs --copy"
   },
