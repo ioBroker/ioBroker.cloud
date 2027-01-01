@@ -19,7 +19,7 @@ import {
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 
-import { I18n } from '@iobroker/adapter-react-v5';
+import { I18n } from '@iobroker/gui-components';
 import { ConfigGeneric, type ConfigGenericProps, type ConfigGenericState } from '@iobroker/json-config';
 
 interface SshRule {
@@ -53,7 +53,7 @@ export default class SshSettings extends ConfigGeneric<ConfigGenericProps, SshSe
     }
 
     async componentDidMount(): Promise<void> {
-        super.componentDidMount();
+        void super.componentDidMount();
         const { adapterName, instance } = this.props.oContext;
         this.oid = `${adapterName}.${instance}.info.sshAvailable`;
         try {
@@ -170,8 +170,7 @@ export default class SshSettings extends ConfigGeneric<ConfigGenericProps, SshSe
                 </Button>
                 <Typography
                     variant="caption"
-                    display="block"
-                    sx={{ mt: 1, opacity: 0.7 }}
+                    sx={{ display: 'block', mt: 1, opacity: 0.7 }}
                 >
                     {I18n.t('ssh_note')}
                 </Typography>
