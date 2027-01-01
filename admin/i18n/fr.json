@@ -46,7 +46,7 @@
     "Host / IP / range / CIDR": "Hôte / IP / plage / CIDR",
     "IFTTT key": "Touche IFTTT",
     "In this mode, the adapter will hide admin and vis editor": "Dans ce mode, l'adaptateur masquera l'administrateur et l'éditeur Vis",
-    "Instance": "Exemple",
+    "Instance": "Instance",
     "Instance does not exists": "L'instance n'existe pas",
     "Instance is not active.": "L'instance n'est pas active.",
     "Instance must run to deliver the data": "L'instance doit s'exécuter pour fournir les données",
