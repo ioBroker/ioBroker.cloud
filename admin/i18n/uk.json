@@ -51,5 +51,7 @@
     "Test lovelace": "Перевірити Lovelace",
     "Checks whether the lovelace instance can be opened via the cloud": "Перевіряє, чи можна відкрити екземпляр Lovelace через хмару",
     "Lovelace is reachable": "Lovelace доступний",
-    "Lovelace is not reachable": "Lovelace недоступний"
+    "Lovelace is not reachable": "Lovelace недоступний",
+    "free_access_ends": "Безкоштовний віддалений доступ через iobroker.net завершується 28.02.2027. На iobroker.pro віддалений доступ залишається.",
+    "Read the announcement": "Читати оголошення"
 }

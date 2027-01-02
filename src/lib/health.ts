@@ -6,6 +6,8 @@
  * Whether an instance runs is checked by admin itself: here only what keeps the cloud from using it.
  */
 
+import { FREE_ACCESS_ANNOUNCEMENT } from './freeAccess';
+
 type Languages = 'en' | 'de' | 'ru' | 'pt' | 'nl' | 'fr' | 'it' | 'es' | 'pl' | 'uk' | 'zh-cn';
 type Texts = Record<Languages, string>;
 
@@ -41,6 +43,8 @@ export interface HealthInput {
     server: string;
     /** The host the cloud adapter runs on: it reaches the instances on its own host only */
     host: string;
+    /** It uses the free remote access of iobroker.net, which ends soon */
+    freeAccessEnds?: boolean;
     /** The instances the cloud forwards to; empty while it does not connect */
     targets: CloudTarget[];
 }
@@ -49,7 +53,10 @@ type TargetProblem = 'notSelected' | 'missing' | 'auth' | 'secure' | 'otherHost'
 
 const LANGUAGES: Languages[] = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-const TEXTS: Record<'loginRejectedTitle' | 'loginRejected' | 'targetTitle' | TargetProblem, Texts> = {
+const TEXTS: Record<
+    'loginRejectedTitle' | 'loginRejected' | 'freeAccessTitle' | 'freeAccess' | 'targetTitle' | TargetProblem,
+    Texts
+> = {
     loginRejectedTitle: {
         en: 'Logins that are rejected',
         de: 'Abgelehnte Anmeldungen',
@@ -75,6 +82,32 @@ const TEXTS: Record<'loginRejectedTitle' | 'loginRejected' | 'targetTitle' | Tar
         pl: 'Adapter cloud nie może zalogować się do %s: błędna nazwa użytkownika lub hasło albo konto jest na %o',
         uk: 'Адаптер cloud не може увійти до %s: неправильне імʼя користувача або пароль, або обліковий запис на %o',
         'zh-cn': 'cloud 适配器无法登录 %s：用户名或密码错误，或者该账户在 %o 上',
+    },
+    freeAccessTitle: {
+        en: 'Services that end soon',
+        de: 'Dienste, die bald enden',
+        ru: 'Сервисы, которые скоро закончатся',
+        pt: 'Serviços que terminam em breve',
+        nl: 'Diensten die binnenkort eindigen',
+        fr: 'Services qui prennent bientôt fin',
+        it: 'Servizi che terminano a breve',
+        es: 'Servicios que terminan pronto',
+        pl: 'Usługi, które wkrótce się skończą',
+        uk: 'Сервіси, які скоро завершаться',
+        'zh-cn': '即将结束的服务',
+    },
+    freeAccess: {
+        en: 'The free remote access via iobroker.net ends on 28 February 2027. Remote access remains available on iobroker.pro',
+        de: 'Der kostenlose Fernzugriff über iobroker.net endet am 28.02.2027. Auf iobroker.pro gibt es den Fernzugriff weiterhin',
+        ru: 'Бесплатный удалённый доступ через iobroker.net заканчивается 28.02.2027. На iobroker.pro удалённый доступ остаётся',
+        pt: 'O acesso remoto gratuito via iobroker.net termina em 28/02/2027. O acesso remoto continua disponível em iobroker.pro',
+        nl: 'De gratis toegang op afstand via iobroker.net eindigt op 28-02-2027. Op iobroker.pro blijft toegang op afstand beschikbaar',
+        fr: "L'accès à distance gratuit via iobroker.net prend fin le 28/02/2027. L'accès à distance reste disponible sur iobroker.pro",
+        it: "L'accesso remoto gratuito tramite iobroker.net termina il 28/02/2027. L'accesso remoto resta disponibile su iobroker.pro",
+        es: 'El acceso remoto gratuito a través de iobroker.net termina el 28/02/2027. El acceso remoto sigue disponible en iobroker.pro',
+        pl: 'Bezpłatny dostęp zdalny przez iobroker.net kończy się 28.02.2027. Na iobroker.pro dostęp zdalny pozostaje dostępny',
+        uk: 'Безкоштовний віддалений доступ через iobroker.net завершується 28.02.2027. На iobroker.pro віддалений доступ залишається',
+        'zh-cn': '通过 iobroker.net 的免费远程访问将于 2027 年 2 月 28 日结束。iobroker.pro 上仍可使用远程访问',
     },
     targetTitle: {
         en: 'Instances the cloud cannot use',
@@ -230,6 +263,16 @@ export function healthFindings(input: HealthInput): HealthFinding[] {
                 input.server,
                 input.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro',
             ),
+        });
+    }
+    if (input.freeAccessEnds) {
+        findings.push({
+            check: 'freeAccessEnds',
+            severity: 'warning',
+            lens: 'config',
+            title: TEXTS.freeAccessTitle,
+            message: TEXTS.freeAccess,
+            link: FREE_ACCESS_ANNOUNCEMENT,
         });
     }
     for (const target of input.targets) {

@@ -11,6 +11,8 @@ This adapter allows connection from the internet through ioBroker cloud to local
 **This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** 
 For more details and for information how to disable the error reporting, see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)! Sentry reporting is used starting with js-controller 3.0.
 
+**The free remote access via iobroker.net ends on 28.02.2027.** Remote access remains available on [iobroker.pro](https://iobroker.pro/www/pricing). What ends, what remains and how to switch is described in the [announcement](https://forum.iobroker.net/topic/86214) (in German).
+
 ## Settings
 ### APP-KEY
 To use cloud adapter, you should first get the APP-Key on [https://iobroker.net](https://iobroker.net).
@@ -129,6 +131,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) The free remote access via iobroker.net ends on 28.02.2027: the adapter tells it in its log, in its settings and in the system health of admin
 * (@Apollon77) Revised all texts and the translations
 
 ### 7.3.0 (2027-01-02)

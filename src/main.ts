@@ -4,6 +4,7 @@ import SocketCloud from './lib/socketCloud';
 import { CloudSshTunnel } from './lib/sshTunnel';
 import { APP_KEY_TIMEOUT, appKeyRetryDelay, failureReason, isTemporaryError } from './lib/appKey';
 import { healthFindings, type CloudTarget, type HealthFinding } from './lib/health';
+import { FREE_ACCESS_WARNING, freeAccessEndsSoon } from './lib/freeAccess';
 import {
     type CloudSocket,
     createCloudSocket,
@@ -872,6 +873,7 @@ export class CloudAdapter extends Adapter {
             loginRejected: this.loginRejected,
             server: this.config.server,
             host: this.host || '',
+            freeAccessEnds: this.connecting && freeAccessEndsSoon(this.config.cloudUrl, Date.now()),
             targets,
         });
     }
@@ -3026,6 +3028,9 @@ ${afterList.join('\n')}`,
         }
 
         this.log.info(`Connecting with ${this.config.cloudUrl} with "${this.apikey}"`);
+        if (freeAccessEndsSoon(this.config.cloudUrl, Date.now())) {
+            this.log.warn(FREE_ACCESS_WARNING);
+        }
 
         const uuidObj = await this.getForeignObjectAsync('system.meta.uuid');
         if (uuidObj?.native) {

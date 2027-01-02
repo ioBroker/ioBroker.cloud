@@ -6,7 +6,34 @@
             "type": "panel",
             "label": "Options",
             "items": {
+                "_freeAccessEnds": {
+                    "type": "infoBox",
+                    "boxType": "warning",
+                    "closeable": false,
+                    "text": "free_access_ends",
+                    "hidden": "data.useCredentials ? data.server !== 'iobroker.net' : !data.apikey || data.apikey.startsWith('@pro_')",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_freeAccessLink": {
+                    "newLine": true,
+                    "type": "staticLink",
+                    "button": true,
+                    "variant": "outlined",
+                    "label": "Read the announcement",
+                    "href": "https://forum.iobroker.net/topic/86214",
+                    "hidden": "data.useCredentials ? data.server !== 'iobroker.net' : !data.apikey || data.apikey.startsWith('@pro_')",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3,
+                    "xl": 3
+                },
                 "useCredentials": {
+                    "newLine": true,
                     "type": "checkbox",
                     "label": "Use login and password",
                     "xs": 12,

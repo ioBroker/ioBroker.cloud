@@ -51,5 +51,7 @@
     "Test lovelace": "测试 Lovelace",
     "Checks whether the lovelace instance can be opened via the cloud": "检查能否通过云打开 Lovelace 实例",
     "Lovelace is reachable": "Lovelace 可访问",
-    "Lovelace is not reachable": "Lovelace 无法访问"
+    "Lovelace is not reachable": "Lovelace 无法访问",
+    "free_access_ends": "通过 iobroker.net 的免费远程访问将于 2027 年 2 月 28 日结束。iobroker.pro 上仍可使用远程访问。",
+    "Read the announcement": "阅读公告"
 }

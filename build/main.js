@@ -43,6 +43,7 @@ const socketCloud_1 = __importDefault(require("./lib/socketCloud"));
 const sshTunnel_1 = require("./lib/sshTunnel");
 const appKey_1 = require("./lib/appKey");
 const health_1 = require("./lib/health");
+const freeAccess_1 = require("./lib/freeAccess");
 const cloudSocket_1 = require("./lib/cloudSocket");
 const axios_1 = __importDefault(require("axios"));
 const ws_1 = __importDefault(require("ws"));
@@ -771,6 +772,7 @@ class CloudAdapter extends adapter_core_1.Adapter {
             loginRejected: this.loginRejected,
             server: this.config.server,
             host: this.host || '',
+            freeAccessEnds: this.connecting && (0, freeAccess_1.freeAccessEndsSoon)(this.config.cloudUrl, Date.now()),
             targets,
         });
     }
@@ -2584,6 +2586,9 @@ ${afterList.join('\n')}`);
             }
         }
         this.log.info(`Connecting with ${this.config.cloudUrl} with "${this.apikey}"`);
+        if ((0, freeAccess_1.freeAccessEndsSoon)(this.config.cloudUrl, Date.now())) {
+            this.log.warn(freeAccess_1.FREE_ACCESS_WARNING);
+        }
         const uuidObj = await this.getForeignObjectAsync('system.meta.uuid');
         if (uuidObj?.native) {
             this.uuid = uuidObj.native.uuid;

@@ -51,5 +51,7 @@
     "Test lovelace": "Lovelace testen",
     "Checks whether the lovelace instance can be opened via the cloud": "Controleert of de Lovelace-instantie via de cloud kan worden geopend",
     "Lovelace is reachable": "Lovelace is bereikbaar",
-    "Lovelace is not reachable": "Lovelace is niet bereikbaar"
+    "Lovelace is not reachable": "Lovelace is niet bereikbaar",
+    "free_access_ends": "De gratis toegang op afstand via iobroker.net eindigt op 28-02-2027. Op iobroker.pro blijft toegang op afstand beschikbaar.",
+    "Read the announcement": "Lees de aankondiging"
 }

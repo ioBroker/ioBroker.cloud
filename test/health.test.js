@@ -41,6 +41,15 @@ describe('Findings for the system health of admin', () => {
         assert.ok(net.message.de.includes('bei iobroker.net anmelden') && net.message.de.endsWith('auf iobroker.pro'));
     });
 
+    it('reports the end of the free remote access, with the announcement', () => {
+        const findings = healthFindings({ ...fine, server: 'iobroker.net', freeAccessEnds: true });
+        assert.deepEqual(
+            findings.map(f => [f.check, f.severity, f.link]),
+            [['freeAccessEnds', 'warning', 'https://forum.iobroker.net/topic/86214']],
+        );
+        assert.ok(findings[0].message.de.includes('endet am 28.02.2027'));
+    });
+
     it('reports a web instance that is not selected, but not a missing admin or lovelace', () => {
         const findings = healthFindings({
             ...fine,
@@ -110,6 +119,7 @@ describe('Findings for the system health of admin', () => {
         const findings = healthFindings({
             ...fine,
             loginRejected: true,
+            freeAccessEnds: true,
             targets: [
                 { name: 'web', instance: '', obj: null },
                 { name: 'admin', instance: 'system.adapter.admin.1', obj: null },
@@ -120,7 +130,7 @@ describe('Findings for the system health of admin', () => {
                 },
             ],
         });
-        assert.equal(findings.length, 4);
+        assert.equal(findings.length, 5);
         for (const finding of findings) {
             for (const texts of [finding.title, finding.message]) {
                 assert.equal(Object.keys(texts).length, 11);
