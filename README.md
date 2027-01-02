@@ -130,7 +130,7 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 7.4.0 (2027-01-02)
 * (@GermanBluefox) The free remote access via iobroker.net ends on 28.02.2027: the adapter tells it in its log, in its settings and in the system health of admin
 * (@Apollon77) Revised all texts and the translations
 
@@ -156,10 +156,6 @@ Now they could be found in `cloud.X.devices.NAME`:
 
 ### 7.1.0 (2026-12-12)
 * (@GermanBluefox) jarvis via the cloud (only pro): the new setting "Allow jarvis access" chooses the jarvis instance, and the adapter passes the messages of jarvis in the cloud to its socket on this machine. A cloud without jarvis does not use it. Before, jarvis in the cloud tried to reach port 8400 of the cloud and did not connect
-
-### 7.0.0 (2026-11-28)
-* (@GermanBluefox) (breaking) The adapter speaks only socket.io 4, with every address: `https://` and `wss://` name the same now. The clouds iobroker.net and iobroker.pro and their first address (port 10555) speak socket.io 4 and 1.7. socket.io-client 1.7 with its old dependencies is gone, and with it the way back to socket.io 1.7 when socket.io 4 could not be reached. An own cloud has to speak socket.io 4
-* (@GermanBluefox) An address with the scheme in upper case (e.g. `HTTPS://iobroker.pro:10555`) is connected with TLS. Before, socket.io-client 4 took it for no TLS on port 80
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
