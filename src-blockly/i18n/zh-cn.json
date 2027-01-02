@@ -1,14 +1,14 @@
 {
-    "ifttt": "发短到过",
+    "ifttt": "发送文本到 IFTTT",
     "ifttt_event": "事件",
-    "ifttt_log": "日志的水平",
-    "ifttt_log_debug": "调试",
-    "ifttt_log_error": "错误",
-    "ifttt_log_info": "的信息",
-    "ifttt_log_none": "没有",
-    "ifttt_log_warn": "警告",
-    "ifttt_tooltip": "送过来",
-    "ifttt_value1": "值1",
-    "ifttt_value2": "值2",
-    "ifttt_value3": "值3"
+    "ifttt_log": "日志级别",
+    "ifttt_log_debug": "debug",
+    "ifttt_log_error": "error",
+    "ifttt_log_info": "info",
+    "ifttt_log_none": "无",
+    "ifttt_log_warn": "warning",
+    "ifttt_tooltip": "发送到 IFTTT",
+    "ifttt_value1": "值 1",
+    "ifttt_value2": "值 2",
+    "ifttt_value3": "值 3"
 }

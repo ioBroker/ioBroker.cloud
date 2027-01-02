@@ -1,16 +1,16 @@
 {
-    "ssh_checking": "正在检查本机上的 SSH 服务器...",
+    "ssh_checking": "正在检查本机上的 SSH 服务器……",
     "ssh_available": "可在 127.0.0.1:22 访问 SSH 服务器",
-    "ssh_not_available": "在 127.0.0.1:22 上未找到 SSH 服务器",
-    "ssh_hint_install": "请在本机安装并启动 SSH 服务器（sshd，端口 22）以使用远程 shell。",
-    "ssh_only_pro": "远程 shell 仅在 iobroker.pro 上可用。",
-    "ssh_enable": "启用远程 shell（SSH 跳转主机）",
+    "ssh_not_available": "在 127.0.0.1:22 未找到 SSH 服务器",
+    "ssh_hint_install": "要使用远程 Shell，请在本机上安装并启动 SSH 服务器（端口 22 上的 sshd）。",
+    "ssh_only_pro": "远程 Shell 仅在 iobroker.pro 上可用。",
+    "ssh_enable": "启用远程 Shell（SSH 跳板机）",
     "ssh_allowed": "允许的目标",
     "ssh_host": "主机 / IP / 范围 / CIDR",
     "ssh_ports": "端口",
     "ssh_host_ph": "127.0.0.1, 192.168.*, 192.168.1.0/24, 192.168.1.10-192.168.1.50",
-    "ssh_ports_ph": "22、8000-8100，留空表示全部",
+    "ssh_ports_ph": "22, 8000-8100，留空表示任意端口",
     "ssh_add": "添加目标",
     "ssh_delete": "删除",
-    "ssh_note": "每行允许一个主机及其端口。端口为空 = 任何端口。没有行 = 不允许任何访问。"
+    "ssh_note": "每行允许一个主机及其端口。端口为空 = 任意端口。没有行 = 不允许任何目标。"
 }

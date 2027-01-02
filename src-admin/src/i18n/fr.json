@@ -2,8 +2,8 @@
     "ssh_checking": "Recherche d'un serveur SSH sur cette machine...",
     "ssh_available": "Serveur SSH accessible sur 127.0.0.1:22",
     "ssh_not_available": "Aucun serveur SSH trouvé sur 127.0.0.1:22",
-    "ssh_hint_install": "Installez et démarrez un serveur SSH (sshd sur le port 22) sur cette machine pour utiliser le shell distant.",
-    "ssh_only_pro": "Le shell distant n'est disponible que sur iobroker.pro.",
+    "ssh_hint_install": "Pour utiliser le shell distant, installer et démarrer un serveur SSH (sshd sur le port 22) sur cette machine.",
+    "ssh_only_pro": "Le shell distant n'est disponible qu'avec iobroker.pro.",
     "ssh_enable": "Activer le shell distant (hôte de rebond SSH)",
     "ssh_allowed": "Destinations autorisées",
     "ssh_host": "Hôte / IP / plage / CIDR",
@@ -12,5 +12,5 @@
     "ssh_ports_ph": "22, 8000-8100 ou vide pour tous",
     "ssh_add": "Ajouter une destination",
     "ssh_delete": "Supprimer",
-    "ssh_note": "Chaque ligne autorise un hôte et ses ports. Ports vides = n'importe quel port. Aucune ligne = rien n'est autorisé."
+    "ssh_note": "Chaque ligne autorise un hôte et ses ports. Ports vides = tous les ports. Aucune ligne = rien n'est autorisé."
 }

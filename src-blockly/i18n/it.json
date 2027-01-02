@@ -1,9 +1,9 @@
 {
-    "ifttt": "Inviare messaggi di testo di IFTTT",
+    "ifttt": "Invia testo a IFTTT",
     "ifttt_event": "evento",
-    "ifttt_log": "il livello di log",
+    "ifttt_log": "livello di log",
     "ifttt_log_debug": "debug",
-    "ifttt_log_error": "errore",
+    "ifttt_log_error": "error",
     "ifttt_log_info": "info",
     "ifttt_log_none": "nessuno",
     "ifttt_log_warn": "avviso",

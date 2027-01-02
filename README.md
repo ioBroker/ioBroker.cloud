@@ -128,6 +128,9 @@ Now they could be found in `cloud.X.devices.NAME`:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@Apollon77) Revised all texts and the translations
+
 ### 7.3.0 (2027-01-02)
 * (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master is connected to the cloud
 * (@GermanBluefox) Reports to the system health of admin 8.4: a rejected login and a web, admin or lovelace instance that the cloud cannot use
