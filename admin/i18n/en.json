@@ -13,7 +13,7 @@
     "In this mode, the adapter will hide admin and vis editor": "In this mode, the adapter will hide admin and vis editor",
     "Login": "Login",
     "Manual": "Manual",
-    "Only viewer mode": "Only viewer mode",
+    "Only viewer mode": "Hide admin and vis editor",
     "Options": "Options",
     "Password": "Password",
     "Ping timeout": "Ping timeout(ms)",

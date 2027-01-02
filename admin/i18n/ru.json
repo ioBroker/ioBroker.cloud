@@ -13,7 +13,7 @@
     "In this mode, the adapter will hide admin and vis editor": "В этом режиме адаптер скрывает admin и редактор vis",
     "Login": "Имя пользователя",
     "Manual": "Вручную",
-    "Only viewer mode": "Режим только просмотра",
+    "Only viewer mode": "Скрыть admin и редактор vis",
     "Options": "Параметры",
     "Password": "Пароль",
     "Ping timeout": "Тайм-аут пинга (мс)",

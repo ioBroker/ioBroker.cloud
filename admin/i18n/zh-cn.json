@@ -13,7 +13,7 @@
     "In this mode, the adapter will hide admin and vis editor": "在此模式下，适配器会隐藏 admin 和 vis 编辑器",
     "Login": "登录名",
     "Manual": "手动",
-    "Only viewer mode": "仅查看模式",
+    "Only viewer mode": "隐藏 admin 和 vis 编辑器",
     "Options": "选项",
     "Password": "密码",
     "Ping timeout": "Ping 超时（毫秒）",

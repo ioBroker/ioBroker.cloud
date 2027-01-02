@@ -13,9 +13,9 @@
     ifttt_log_none: "keins",
     ifttt_log_warn: "Warnung",
     ifttt_tooltip: "An IFTTT senden",
-    ifttt_value1: "Wert 1",
-    ifttt_value2: "Wert 2",
-    ifttt_value3: "Wert 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/en.json
@@ -29,9 +29,9 @@
     ifttt_log_none: "none",
     ifttt_log_warn: "warning",
     ifttt_tooltip: "Send to IFTTT",
-    ifttt_value1: "value 1",
-    ifttt_value2: "value 2",
-    ifttt_value3: "value 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/es.json
@@ -45,9 +45,9 @@
     ifttt_log_none: "ninguno",
     ifttt_log_warn: "advertencia",
     ifttt_tooltip: "Enviar a IFTTT",
-    ifttt_value1: "valor 1",
-    ifttt_value2: "valor 2",
-    ifttt_value3: "valor 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/fr.json
@@ -61,9 +61,9 @@
     ifttt_log_none: "aucun",
     ifttt_log_warn: "avertissement",
     ifttt_tooltip: "Envoyer à IFTTT",
-    ifttt_value1: "valeur 1",
-    ifttt_value2: "valeur 2",
-    ifttt_value3: "valeur 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/it.json
@@ -77,9 +77,9 @@
     ifttt_log_none: "nessuno",
     ifttt_log_warn: "avviso",
     ifttt_tooltip: "Invia a IFTTT",
-    ifttt_value1: "valore 1",
-    ifttt_value2: "valore 2",
-    ifttt_value3: "valore 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/nl.json
@@ -93,9 +93,9 @@
     ifttt_log_none: "geen",
     ifttt_log_warn: "waarschuwing",
     ifttt_tooltip: "Naar IFTTT sturen",
-    ifttt_value1: "waarde 1",
-    ifttt_value2: "waarde 2",
-    ifttt_value3: "waarde 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/pl.json
@@ -109,9 +109,9 @@
     ifttt_log_none: "brak",
     ifttt_log_warn: "ostrzeżenie",
     ifttt_tooltip: "Wyślij do IFTTT",
-    ifttt_value1: "wartość 1",
-    ifttt_value2: "wartość 2",
-    ifttt_value3: "wartość 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/pt.json
@@ -125,9 +125,9 @@
     ifttt_log_none: "nenhum",
     ifttt_log_warn: "aviso",
     ifttt_tooltip: "Enviar ao IFTTT",
-    ifttt_value1: "valor 1",
-    ifttt_value2: "valor 2",
-    ifttt_value3: "valor 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/ru.json
@@ -141,9 +141,9 @@
     ifttt_log_none: "нет",
     ifttt_log_warn: "warning",
     ifttt_tooltip: "Отправить в IFTTT",
-    ifttt_value1: "значение 1",
-    ifttt_value2: "значение 2",
-    ifttt_value3: "значение 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/uk.json
@@ -157,9 +157,9 @@
     ifttt_log_none: "немає",
     ifttt_log_warn: "попередження",
     ifttt_tooltip: "Надіслати до IFTTT",
-    ifttt_value1: "значення 1",
-    ifttt_value2: "значення 2",
-    ifttt_value3: "значення 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/i18n/zh-cn.json
@@ -173,9 +173,9 @@
     ifttt_log_none: "无",
     ifttt_log_warn: "warning",
     ifttt_tooltip: "发送到 IFTTT",
-    ifttt_value1: "值 1",
-    ifttt_value2: "值 2",
-    ifttt_value3: "值 3"
+    ifttt_value1: "value1",
+    ifttt_value2: "value2",
+    ifttt_value3: "value3"
   };
 
   // src-blockly/blockly.ts

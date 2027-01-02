@@ -13,7 +13,7 @@
     "In this mode, the adapter will hide admin and vis editor": "In diesem Modus blendet der Adapter Admin und den vis-Editor aus",
     "Login": "Anmeldename",
     "Manual": "Manuell",
-    "Only viewer mode": "Nur-Ansicht-Modus",
+    "Only viewer mode": "Admin und vis-Editor ausblenden",
     "Options": "Optionen",
     "Password": "Passwort",
     "Ping timeout": "Ping-Timeout (ms)",

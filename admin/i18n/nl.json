@@ -13,7 +13,7 @@
     "In this mode, the adapter will hide admin and vis editor": "In deze modus verbergt de adapter admin en de vis-editor",
     "Login": "Gebruikersnaam",
     "Manual": "Handmatig",
-    "Only viewer mode": "Alleen-weergavemodus",
+    "Only viewer mode": "Admin en vis-editor verbergen",
     "Options": "Opties",
     "Password": "Wachtwoord",
     "Ping timeout": "Ping-time-out (ms)",
