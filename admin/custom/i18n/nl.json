@@ -1,1 +1,16 @@
-{}
+{
+    "ssh_checking": "Zoeken naar een SSH-server op deze machine...",
+    "ssh_available": "SSH-server bereikbaar op 127.0.0.1:22",
+    "ssh_not_available": "Geen SSH-server gevonden op 127.0.0.1:22",
+    "ssh_hint_install": "Installeer en start een SSH-server (sshd op poort 22) op deze machine om de externe shell te gebruiken.",
+    "ssh_only_pro": "De externe shell is alleen beschikbaar op iobroker.pro.",
+    "ssh_enable": "Externe shell inschakelen (SSH-jumphost)",
+    "ssh_allowed": "Toegestane bestemmingen",
+    "ssh_host": "Host / IP / bereik / CIDR",
+    "ssh_ports": "Poorten",
+    "ssh_host_ph": "127.0.0.1, 192.168.*, 192.168.1.0/24, 192.168.1.10-192.168.1.50",
+    "ssh_ports_ph": "22, 8000-8100 of leeg voor alle",
+    "ssh_add": "Bestemming toevoegen",
+    "ssh_delete": "Verwijderen",
+    "ssh_note": "Elke rij staat een host en de poorten daarop toe. Lege poorten = elke poort. Geen rijen = niets toegestaan."
+}

@@ -1,0 +1,206 @@
+"use strict";
+/**
+ * What cloud reports to the system health of admin (message `getHealth`, `common.supportedMessages.health`): what
+ * only the adapter knows. A finding is a condition, not an event: it is reported as long as it is true, and admin
+ * drops it when it is no longer reported.
+ *
+ * Whether an instance runs is checked by admin itself: here only what keeps the cloud from using it.
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.healthFindings = healthFindings;
+const LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
+const TEXTS = {
+    loginRejectedTitle: {
+        en: 'Logins that are rejected',
+        de: 'Abgelehnte Anmeldungen',
+        ru: 'Отклонённые входы',
+        pt: 'Logins rejeitados',
+        nl: 'Geweigerde aanmeldingen',
+        fr: 'Connexions refusées',
+        it: 'Accessi rifiutati',
+        es: 'Inicios de sesión rechazados',
+        pl: 'Odrzucone logowania',
+        uk: 'Відхилені входи',
+        'zh-cn': '被拒绝的登录',
+    },
+    loginRejected: {
+        en: 'The cloud adapter cannot log in to %s: wrong user name or password, or the account is on %o',
+        de: 'Der Cloud-Adapter kann sich nicht bei %s anmelden: falscher Benutzername oder falsches Passwort, oder das Konto ist auf %o',
+        ru: 'Адаптер cloud не может войти в %s: неверное имя пользователя или пароль, либо учётная запись находится на %o',
+        pt: 'O adaptador cloud não consegue iniciar sessão em %s: utilizador ou palavra-passe errados, ou a conta está em %o',
+        nl: 'De cloud-adapter kan niet inloggen bij %s: verkeerde gebruikersnaam of wachtwoord, of het account staat op %o',
+        fr: "L'adaptateur cloud ne peut pas se connecter à %s : nom d'utilisateur ou mot de passe incorrect, ou le compte est sur %o",
+        it: "L'adattatore cloud non riesce ad accedere a %s: nome utente o password errati, oppure l'account è su %o",
+        es: 'El adaptador cloud no puede iniciar sesión en %s: usuario o contraseña incorrectos, o la cuenta está en %o',
+        pl: 'Adapter cloud nie może zalogować się do %s: błędna nazwa użytkownika lub hasło albo konto jest na %o',
+        uk: 'Адаптер cloud не може увійти до %s: неправильне імʼя користувача або пароль, або обліковий запис на %o',
+        'zh-cn': 'cloud 适配器无法登录 %s：用户名或密码错误，或者该账户在 %o 上',
+    },
+    targetTitle: {
+        en: 'Instances the cloud cannot use',
+        de: 'Instanzen, die die Cloud nicht nutzen kann',
+        ru: 'Экземпляры, которые облако не может использовать',
+        pt: 'Instâncias que a nuvem não pode usar',
+        nl: 'Instanties die de cloud niet kan gebruiken',
+        fr: 'Instances que le cloud ne peut pas utiliser',
+        it: 'Istanze che il cloud non può usare',
+        es: 'Instancias que la nube no puede usar',
+        pl: 'Instancje, których chmura nie może używać',
+        uk: 'Екземпляри, які хмара не може використовувати',
+        'zh-cn': '云无法使用的实例',
+    },
+    notSelected: {
+        en: 'No web instance is selected in the settings of the cloud adapter',
+        de: 'In den Einstellungen des Cloud-Adapters ist keine Web-Instanz ausgewählt',
+        ru: 'В настройках адаптера cloud не выбран экземпляр web',
+        pt: 'Nenhuma instância web está selecionada nas definições do adaptador cloud',
+        nl: 'In de instellingen van de cloud-adapter is geen web-instantie geselecteerd',
+        fr: "Aucune instance web n'est sélectionnée dans les paramètres de l'adaptateur cloud",
+        it: "Nelle impostazioni dell'adattatore cloud non è selezionata alcuna istanza web",
+        es: 'No hay ninguna instancia web seleccionada en la configuración del adaptador cloud',
+        pl: 'W ustawieniach adaptera cloud nie wybrano instancji web',
+        uk: 'У налаштуваннях адаптера cloud не вибрано екземпляр web',
+        'zh-cn': 'cloud 适配器的设置中未选择 web 实例',
+    },
+    missing: {
+        en: 'The cloud adapter forwards to %s, but this instance does not exist',
+        de: 'Der Cloud-Adapter leitet an %s weiter, aber diese Instanz gibt es nicht',
+        ru: 'Адаптер cloud перенаправляет на %s, но такого экземпляра нет',
+        pt: 'O adaptador cloud encaminha para %s, mas esta instância não existe',
+        nl: 'De cloud-adapter stuurt door naar %s, maar deze instantie bestaat niet',
+        fr: "L'adaptateur cloud redirige vers %s, mais cette instance n'existe pas",
+        it: "L'adattatore cloud inoltra a %s, ma questa istanza non esiste",
+        es: 'El adaptador cloud reenvía a %s, pero esta instancia no existe',
+        pl: 'Adapter cloud przekazuje do %s, ale ta instancja nie istnieje',
+        uk: 'Адаптер cloud переспрямовує на %s, але такого екземпляра немає',
+        'zh-cn': 'cloud 适配器转发到 %s，但该实例不存在',
+    },
+    auth: {
+        en: 'The cloud adapter forwards to %s, but this instance requires a login. Create an extra instance without authentication for the cloud',
+        de: 'Der Cloud-Adapter leitet an %s weiter, aber diese Instanz verlangt eine Anmeldung. Für die Cloud eine eigene Instanz ohne Authentifizierung anlegen',
+        ru: 'Адаптер cloud перенаправляет на %s, но этот экземпляр требует входа. Создайте для облака отдельный экземпляр без аутентификации',
+        pt: 'O adaptador cloud encaminha para %s, mas esta instância exige início de sessão. Crie uma instância extra sem autenticação para a nuvem',
+        nl: 'De cloud-adapter stuurt door naar %s, maar deze instantie vereist een aanmelding. Maak voor de cloud een extra instantie zonder authenticatie',
+        fr: "L'adaptateur cloud redirige vers %s, mais cette instance exige une connexion. Créez pour le cloud une instance supplémentaire sans authentification",
+        it: "L'adattatore cloud inoltra a %s, ma questa istanza richiede l'accesso. Crea per il cloud un'istanza aggiuntiva senza autenticazione",
+        es: 'El adaptador cloud reenvía a %s, pero esta instancia exige iniciar sesión. Cree una instancia adicional sin autenticación para la nube',
+        pl: 'Adapter cloud przekazuje do %s, ale ta instancja wymaga logowania. Utwórz dla chmury dodatkową instancję bez uwierzytelniania',
+        uk: 'Адаптер cloud переспрямовує на %s, але цей екземпляр вимагає входу. Створіть для хмари окремий екземпляр без автентифікації',
+        'zh-cn': 'cloud 适配器转发到 %s，但该实例需要登录。请为云创建一个不需要身份验证的额外实例',
+    },
+    secure: {
+        en: 'The cloud adapter forwards to %s, but this instance uses HTTPS. Create an extra instance without HTTPS for the cloud',
+        de: 'Der Cloud-Adapter leitet an %s weiter, aber diese Instanz nutzt HTTPS. Für die Cloud eine eigene Instanz ohne HTTPS anlegen',
+        ru: 'Адаптер cloud перенаправляет на %s, но этот экземпляр использует HTTPS. Создайте для облака отдельный экземпляр без HTTPS',
+        pt: 'O adaptador cloud encaminha para %s, mas esta instância usa HTTPS. Crie uma instância extra sem HTTPS para a nuvem',
+        nl: 'De cloud-adapter stuurt door naar %s, maar deze instantie gebruikt HTTPS. Maak voor de cloud een extra instantie zonder HTTPS',
+        fr: "L'adaptateur cloud redirige vers %s, mais cette instance utilise HTTPS. Créez pour le cloud une instance supplémentaire sans HTTPS",
+        it: "L'adattatore cloud inoltra a %s, ma questa istanza usa HTTPS. Crea per il cloud un'istanza aggiuntiva senza HTTPS",
+        es: 'El adaptador cloud reenvía a %s, pero esta instancia usa HTTPS. Cree una instancia adicional sin HTTPS para la nube',
+        pl: 'Adapter cloud przekazuje do %s, ale ta instancja używa HTTPS. Utwórz dla chmury dodatkową instancję bez HTTPS',
+        uk: 'Адаптер cloud переспрямовує на %s, але цей екземпляр використовує HTTPS. Створіть для хмари окремий екземпляр без HTTPS',
+        'zh-cn': 'cloud 适配器转发到 %s，但该实例使用 HTTPS。请为云创建一个不使用 HTTPS 的额外实例',
+    },
+    otherHost: {
+        en: 'The cloud adapter forwards to %s, but this instance runs on another host (%o)',
+        de: 'Der Cloud-Adapter leitet an %s weiter, aber diese Instanz läuft auf einem anderen Host (%o)',
+        ru: 'Адаптер cloud перенаправляет на %s, но этот экземпляр работает на другом хосте (%o)',
+        pt: 'O adaptador cloud encaminha para %s, mas esta instância corre noutro host (%o)',
+        nl: 'De cloud-adapter stuurt door naar %s, maar deze instantie draait op een andere host (%o)',
+        fr: "L'adaptateur cloud redirige vers %s, mais cette instance tourne sur un autre hôte (%o)",
+        it: "L'adattatore cloud inoltra a %s, ma questa istanza gira su un altro host (%o)",
+        es: 'El adaptador cloud reenvía a %s, pero esta instancia se ejecuta en otro host (%o)',
+        pl: 'Adapter cloud przekazuje do %s, ale ta instancja działa na innym hoście (%o)',
+        uk: 'Адаптер cloud переспрямовує на %s, але цей екземпляр працює на іншому хості (%o)',
+        'zh-cn': 'cloud 适配器转发到 %s，但该实例运行在另一台主机（%o）上',
+    },
+    disabled: {
+        en: 'The cloud adapter forwards to %s, but this instance is disabled',
+        de: 'Der Cloud-Adapter leitet an %s weiter, aber diese Instanz ist deaktiviert',
+        ru: 'Адаптер cloud перенаправляет на %s, но этот экземпляр отключён',
+        pt: 'O adaptador cloud encaminha para %s, mas esta instância está desativada',
+        nl: 'De cloud-adapter stuurt door naar %s, maar deze instantie is uitgeschakeld',
+        fr: "L'adaptateur cloud redirige vers %s, mais cette instance est désactivée",
+        it: "L'adattatore cloud inoltra a %s, ma questa istanza è disattivata",
+        es: 'El adaptador cloud reenvía a %s, pero esta instancia está desactivada',
+        pl: 'Adapter cloud przekazuje do %s, ale ta instancja jest wyłączona',
+        uk: 'Адаптер cloud переспрямовує на %s, але цей екземпляр вимкнено',
+        'zh-cn': 'cloud 适配器转发到 %s，但该实例已禁用',
+    },
+};
+/**
+ * A text in all languages with the values put in
+ *
+ * @param texts the text with `%s` and `%o`
+ * @param s the value for `%s`
+ * @param o the value for `%o`
+ */
+function fill(texts, s = '', o = '') {
+    const result = {};
+    for (const lang of LANGUAGES) {
+        result[lang] = texts[lang].replace('%s', () => s).replace('%o', () => o);
+    }
+    return result;
+}
+/**
+ * What keeps the cloud from using an instance, the one to fix first: a new instance helps where enabling it does not
+ *
+ * @param target the instance
+ * @param host the host of the cloud adapter
+ */
+function targetProblem(target, host) {
+    if (!target.instance) {
+        // admin and lovelace are optional
+        return target.name === 'web' ? 'notSelected' : null;
+    }
+    const { common, native } = target.obj || {};
+    if (!common) {
+        return 'missing';
+    }
+    if (native?.auth) {
+        return 'auth';
+    }
+    if (native?.secure) {
+        return 'secure';
+    }
+    if (common.host && host && common.host !== host) {
+        return 'otherHost';
+    }
+    return common.enabled ? null : 'disabled';
+}
+/**
+ * The findings of the adapter now
+ *
+ * @param input what the adapter knows
+ */
+function healthFindings(input) {
+    const findings = [];
+    if (input.loginRejected) {
+        // the settings of the instance: admin links there without a link
+        findings.push({
+            check: 'loginRejected',
+            severity: 'error',
+            lens: 'config',
+            title: TEXTS.loginRejectedTitle,
+            message: fill(TEXTS.loginRejected, input.server, input.server === 'iobroker.pro' ? 'iobroker.net' : 'iobroker.pro'),
+        });
+    }
+    for (const target of input.targets) {
+        const problem = targetProblem(target, input.host);
+        if (!problem) {
+            continue;
+        }
+        const instance = (target.instance || '').replace(/^system\.adapter\./, '');
+        findings.push({
+            check: 'targetInstanceUnavailable',
+            severity: 'warning',
+            lens: 'config',
+            // without an instance it is about the cloud adapter itself
+            subject: instance || undefined,
+            title: TEXTS.targetTitle,
+            message: fill(TEXTS[problem], instance, target.obj?.common?.host),
+        });
+    }
+    return findings;
+}
+//# sourceMappingURL=health.js.map

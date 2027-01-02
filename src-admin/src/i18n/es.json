@@ -1,1 +1,16 @@
-{}
+{
+    "ssh_checking": "Buscando un servidor SSH en esta máquina...",
+    "ssh_available": "Servidor SSH accesible en 127.0.0.1:22",
+    "ssh_not_available": "No se encontró ningún servidor SSH en 127.0.0.1:22",
+    "ssh_hint_install": "Instale e inicie un servidor SSH (sshd en el puerto 22) en esta máquina para usar el shell remoto.",
+    "ssh_only_pro": "El shell remoto solo está disponible en iobroker.pro.",
+    "ssh_enable": "Habilitar shell remoto (host de salto SSH)",
+    "ssh_allowed": "Destinos permitidos",
+    "ssh_host": "Host / IP / rango / CIDR",
+    "ssh_ports": "Puertos",
+    "ssh_host_ph": "127.0.0.1, 192.168.*, 192.168.1.0/24, 192.168.1.10-192.168.1.50",
+    "ssh_ports_ph": "22, 8000-8100 o vacío para todos",
+    "ssh_add": "Agregar destino",
+    "ssh_delete": "Eliminar",
+    "ssh_note": "Cada fila permite un host y los puertos en él. Puertos vacíos = cualquier puerto. Sin filas = nada permitido."
+}
